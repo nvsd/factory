@@ -81,10 +81,10 @@
   "scripts": {
     "typecheck": "effect-tsgo tsc --noEmit",
     "lint": "bun run lint:types && bun run lint:patterns",
-    "lint:types": "effect-tsgo oxlint --config .oxlintrc.json --type-aware --deny-warnings --report-unused-disable-directives-severity=error",
+    "lint:types": "effect-tsgo oxlint --config oxlint.json --type-aware --deny-warnings --report-unused-disable-directives-severity=error",
     "lint:patterns": "ast-grep scan --config ../../sgconfig.yml",
-    "format": "oxfmt --config .oxfmtrc.json --write \"**/*.{ts,tsx}\"",
-    "format:check": "oxfmt --config .oxfmtrc.json --check \"**/*.{ts,tsx}\"",
+    "format": "oxfmt --config oxfmt.json --write \"**/*.{ts,tsx}\"",
+    "format:check": "oxfmt --config oxfmt.json --check \"**/*.{ts,tsx}\"",
     "test": "vitest run",
     "build:web": "bun run --cwd apps/web build",
     "build:desktop": "bun run --cwd apps/desktop build",

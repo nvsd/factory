@@ -91,7 +91,7 @@
     "format:check": "oxfmt --check \"**/*.{ts,tsx}\"",
     "test": "vitest run",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run knip && bun scripts/check.ts && bun run test && bun run test:rules",
-    "lint:types": "effect-tsgo oxlint --type-aware --deny-warnings --report-unused-disable-directives-severity=error",
+    "lint:types": "effect-tsgo oxlint --config .oxlintrc.json --type-aware --deny-warnings --report-unused-disable-directives-severity=error",
     "lint:patterns": "ast-grep scan",
     "test:rules": "ast-grep test --skip-snapshot-tests",
     "knip": "knip-bun --include files,dependencies,devDependencies,unlisted,unresolved",

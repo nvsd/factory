@@ -150,7 +150,7 @@ function createSandbox(exampleRoot: string, repoRoot: string): string {
   for (const dir of ["apps", "packages", "infra"]) {
     copyWithoutArtifacts(join(exampleRoot, dir), join(sandboxRoot, dir))
   }
-  for (const file of ["package.json", "tsconfig.json", "vitest.config.ts", ".oxfmtrc.json"]) {
+  for (const file of ["package.json", "tsconfig.json", "vitest.config.ts", "oxfmt.json"]) {
     cpSync(join(exampleRoot, file), join(sandboxRoot, file))
   }
   const oxlintConfig = {
@@ -159,7 +159,7 @@ function createSandbox(exampleRoot: string, repoRoot: string): string {
     jsPlugins: [resolve(repoRoot, "packages/oxlint-plugin/index.ts")],
     ignorePatterns: ["**/dist/**", "**/out/**", "**/node_modules/**", "**/coverage/**"]
   }
-  writeFileSync(join(sandboxRoot, ".oxlintrc.json"), `${JSON.stringify(oxlintConfig, null, 2)}\n`)
+  writeFileSync(join(sandboxRoot, "oxlint.json"), `${JSON.stringify(oxlintConfig, null, 2)}\n`)
   writeFileSync(join(sandboxRoot, ".gitignore"), "node_modules/\ndist/\nout/\ncoverage/\n")
   linkWorkspaceNodeModules(exampleRoot, sandboxRoot)
   return sandboxRoot
@@ -175,7 +175,7 @@ function commandForGate(spec: MutationSpec, sandboxRoot: string, repoRoot: strin
         bin("effect-tsgo"),
         "oxlint",
         "--config",
-        join(sandboxRoot, ".oxlintrc.json"),
+        join(sandboxRoot, "oxlint.json"),
         "--type-aware",
         "--deny-warnings",
         "--report-unused-disable-directives-severity=error",
