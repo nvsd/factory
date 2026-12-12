@@ -9,7 +9,7 @@ Use this repository as a template. Give your agent [the setup prompt](SETUP.md) 
 Factory ships one opinionated base stack documented in [docs/stack.md](docs/stack.md) with shared versions in root `package.json` (`workspaces.catalog`)—no profile picker. Pull what the product needs via `"catalog:"` across `apps/*` and `packages/*`:
 
 - **Runtime & workspaces** — Bun, Bun workspaces, strict TypeScript 7, Effect 4, SQLite + Drizzle
-- **Web & desktop** — React + React Compiler, Vite, Tailwind v4, Base UI, TanStack Router, `@effect/atom-react`, Zustand, LegendList, Tiptap, Electron + `electron-vite` + `electron-builder`
+- **Web & desktop** — React + React Compiler, Vite, Tailwind v4, Base UI, TanStack Router, TanStack DB (default for instant local-first UX) + TanStack Query (fallback), `@effect/atom-react`, Zustand, LegendList, Tiptap, Electron + `electron-vite` + `electron-builder`
 - **Auth** — Better Auth (no Clerk; mobile is left out for now)
 - **Lint & checks** — `@effect/tsgo`, type-aware Oxlint (`effecttsgo`, React, Unicorn, plus [packages/oxlint-plugin](packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep` and `bun test`
 

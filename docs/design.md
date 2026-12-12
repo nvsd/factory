@@ -1,6 +1,6 @@
 # Interaction contract
 
-Design for a first visit, a return visit and a failure. Show useful known content immediately. Keep drafting possible while data arrives. Distinguish unknown history from an empty result. Avoid spinners and blocking overlays.
+Applications must feel instant and avoid loading indicators, skeletons and blocking spinners wherever possible. Design for a first visit, a return visit and a failure. Preload route data, read from local collections (`@tanstack/react-db`), show useful known content immediately and keep drafting possible while data syncs. Distinguish unknown history from an empty result. Avoid spinners and blocking overlays.
 
 | Situation | Expected response |
 | --- | --- |

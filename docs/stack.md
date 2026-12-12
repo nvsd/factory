@@ -15,7 +15,8 @@ Factory uses one opinionated base stack on **Bun and Bun workspaces** (`apps/*`,
 | --- | --- | --- |
 | Framework & build | `react`, `react-dom`, `vite`, `@vitejs/plugin-react`, `babel-plugin-react-compiler` | Let React Compiler handle memoization (`factory/no-manual-memo` and `factory/no-unreasoned-state-sync` enforce this). |
 | Styling & primitives | `tailwindcss` v4 (`@tailwindcss/vite`), `@base-ui/react`, `lucide-react` | Accessible primitives first; no native `title` tooltips (`factory/no-native-title-tooltip`). |
-| Routing & state | `@tanstack/react-router`, `@effect/atom-react`, `zustand` | Keep domain state in Effect atoms or stores; derive in render instead of synchronizing with `useEffect`. |
+| Routing & client data | `@tanstack/react-router`, `@tanstack/react-db` (`@tanstack/db`, `@tanstack/query-db-collection`), `@tanstack/react-query` | Default to TanStack Router + TanStack DB for normalized collections, live queries and instant optimistic mutations so the UI avoids loading indicators. Use TanStack Query where collection modeling does not fit (one-off RPCs, unnormalized search, server-paginated reports). |
+| Local UI state | `@effect/atom-react`, `zustand` | Keep ephemeral UI state local; derive in render instead of synchronizing with `useEffect`. |
 | Lists, pacing & interaction | `@legendapp/list`, `@tanstack/react-pacer`, `@dnd-kit/core` | Virtualize large lists early; keep animations off continuous repaints. |
 | Rich editing | `@tiptap/core`, `@tiptap/react`, `@tiptap/starter-kit` | Add Yjs only when two people edit the same document concurrently. |
 | Terminals, diffs & file search | `libghostty-wasm`, `node-pty`, `@pierre/diffs`, `@pierre/trees`, `@ff-labs/fff-bun` | Pull in when building developer tools, editors or code views. |
