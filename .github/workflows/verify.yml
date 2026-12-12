@@ -12,13 +12,15 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
       - run: |
-          bun add -d --exact --ignore-scripts knip@latest oxlint-tsgolint@latest @ast-grep/cli@latest
-          cat package.json
-          wc -c bun.lock
-          echo LOCK_START
-          cat bun.lock
-          echo LOCK_END
-          bun run effect-tsgo oxlint --type-aware --deny-warnings || true
-          bun run ast-grep --version || true
-          bun run --bun knip --include files,dependencies,unlisted,unresolved || true
+          bun run lint:types || true
+          bun run test:rules || true
+          bun run knip || true
+          bun run lint:patterns || true
+          printf 'const input = 0 as unknown as string\n' > probe.tsx
+          printf 'await Bun.sleep(20)\n' > probe.test.ts
+          bun run lint:patterns || true
+          bun run effect-tsgo oxlint --help | grep -E "diff|changed|disable-directive|inline-config" || true
+          git restore --worktree -- package.json
+          bun run check

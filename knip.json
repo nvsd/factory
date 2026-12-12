@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "project": [
+    "**/*.{ts,tsx}",
+    "!examples/shared-state/**",
+    "!dist/**",
+    "!coverage/**"
+  ],
+  "ignore": [
+    "examples/shared-state/**"
+  ],
+  "ignoreDependencies": [
+    "@effect/language-service",
+    "oxlint-tsgolint"
+  ]
+}

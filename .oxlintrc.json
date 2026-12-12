@@ -1,4 +1,30 @@
 {
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "effecttsgo"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "oxc/no-accumulating-spread": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-non-null-assertion": "error",
+    "effecttsgo/any-unknown-in-error-context": "error",
+    "effecttsgo/duplicate-package": "error",
+    "effecttsgo/effect-in-void-success": "error",
+    "effecttsgo/lazy-promise-in-effect-sync": "error",
+    "effecttsgo/leaking-requirements": "error",
+    "effecttsgo/missing-star-in-yield-effect-gen": "error",
+    "effecttsgo/prefer-typed-schema-decoder": "error",
+    "effecttsgo/promise-in-effect-success": "error",
+    "effecttsgo/scope-in-layer-effect": "error"
+  },
   "ignorePatterns": [
     "examples/shared-state/**",
     "dist/**",

@@ -6,20 +6,27 @@
     "start": "bun scripts/start.ts",
     "profiles": "bun scripts/start.ts --list",
     "typecheck": "effect-tsgo tsc --noEmit",
-    "lint": "oxlint --deny-warnings",
+    "lint": "bun run lint:types && bun run lint:patterns",
     "format": "oxfmt --write \"**/*.{ts,tsx}\"",
     "format:check": "oxfmt --check \"**/*.{ts,tsx}\"",
     "test": "bun test",
-    "check": "bun run typecheck && bun run lint && bun run format:check && bun scripts/check.ts && bun test"
+    "check": "bun run typecheck && bun run lint && bun run format:check && bun run knip && bun scripts/check.ts && bun test && bun run test:rules",
+    "lint:types": "effect-tsgo oxlint --type-aware --deny-warnings",
+    "lint:patterns": "ast-grep scan",
+    "test:rules": "ast-grep test --skip-snapshot-tests",
+    "knip": "knip-bun --include files,dependencies,devDependencies,unlisted,unresolved"
   },
   "dependencies": {
     "effect": "4.2.1"
   },
   "devDependencies": {
+    "@ast-grep/cli": "0.51.3",
     "@effect/tsgo": "0.77.1",
     "@types/bun": "1.4.5",
+    "knip": "6.55.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2"
   },
   "packageManager": "bun@1.4.5"

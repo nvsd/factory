@@ -1,0 +1,11 @@
+id: no-test-sleep
+language: TypeScript
+severity: error
+message: Await the event under test or advance a test clock.
+files: ["**/*.test.ts", "**/*.spec.ts"]
+ignores: ["examples/shared-state/**", "dist/**", "coverage/**"]
+rule:
+  any:
+    - pattern: Bun.sleep($$$ARGS)
+    - pattern: Bun.sleepSync($$$ARGS)
+    - pattern: new Promise($RESOLVE => setTimeout($RESOLVE, $DELAY))
