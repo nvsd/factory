@@ -1,5 +1,3 @@
-// Adapted from anti-slop's `no-unbounded-retry` (https://github.com/K-Mistele/anti-slop, MIT),
-// itself a port of cevr/effect-oxlint's rule (MIT).
 import { defineRule, type ESTree } from "@oxlint/plugins"
 
 import { effectCallName, laterPipeSteps } from "../effectImports.ts"

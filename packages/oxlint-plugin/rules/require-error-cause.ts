@@ -1,4 +1,3 @@
-// Adapted from anti-slop's `require-cause-when-narrowing` (https://github.com/K-Mistele/anti-slop, MIT).
 import { defineRule, type ESTree } from "@oxlint/plugins"
 
 import { effectCallName, effectMemberName, previousPipeStep } from "../effectImports.ts"

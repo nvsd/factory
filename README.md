@@ -11,7 +11,7 @@ Factory ships one opinionated base stack documented in [docs/stack.md](docs/stac
 - **Runtime & workspaces** — Bun, Bun workspaces, strict TypeScript 7, Effect 4, SQLite + Drizzle
 - **Web & desktop** — React + React Compiler, Vite, Tailwind v4, Base UI, TanStack Router, `@effect/atom-react`, Zustand, LegendList, Tiptap, Electron + `electron-vite` + `electron-builder`
 - **Auth** — Better Auth (no Clerk; mobile is left out for now)
-- **Lint & checks** — `@effect/tsgo`, type-aware Oxlint (`effecttsgo`, React, Unicorn, plus [packages/oxlint-plugin](packages/oxlint-plugin/UPSTREAM.md) adapted from T3 Code), Oxfmt, Knip, `ast-grep` and `bun test`
+- **Lint & checks** — `@effect/tsgo`, type-aware Oxlint (`effecttsgo`, React, Unicorn, plus [packages/oxlint-plugin](packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep` and `bun test`
 
 ## Start with the full skill library
 
@@ -40,7 +40,7 @@ bun run start --name "Field Notes"
 
 - [Agent instructions](AGENTS.md) (`CLAUDE.md` points here) and [principles](PRINCIPLES.md)
 - [Product and milestones](docs/product.md), [design](docs/design.md) and [economics](docs/business.md)
-- [Base stack](docs/stack.md), [engineering](docs/engineering.md) and [testing](docs/testing.md)
+- [Base stack](docs/stack.md), [engineering](docs/engineering.md), [testing](docs/testing.md) and [upstream attributions](UPSTREAM.md)
 
 ## Check your work
 

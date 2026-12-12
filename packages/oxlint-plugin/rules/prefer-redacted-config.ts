@@ -1,4 +1,3 @@
-// Adapted from enfect's `prefer-redacted-config` (https://github.com/mpsuesser/enfect, MIT).
 import { defineRule } from "@oxlint/plugins"
 
 import { effectCallName } from "../effectImports.ts"
