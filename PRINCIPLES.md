@@ -1,6 +1,6 @@
 # How we decide
 
-1. **Start from the outcome.** If we started today, which parts would we still choose? Preserve data, contracts and working user flows. Retire complexity when its replacement proves itself.
+1. **Start from the outcome.** Design the ideal experience from scratch. Prior products supply evidence about outcomes and features only. Challenge every assumption, including which features deserve to exist. Protect original material and user data.
 2. **Aim high and test early.** Pick the most ambitious differentiator and put its smallest credible version in the first demo. An experimental library can own a core job when it wins on the evidence.
 3. **Borrow first.** Look for a maintained product, open source project or platform primitive. Check license, privacy, operating cost and exit path. Write custom code for the missing behavior. Credit upstream.
 4. **Experience first.** Prioritize usefulness and clarity, then reliability and performance. Treat privacy, accessibility and correctness as design constraints.

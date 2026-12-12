@@ -1,6 +1,6 @@
 # Choose by situation
 
-Run `bun run profiles` for the short list. Combine choices with `bun run start --name "Field Notes" --profile web,api,shared`. Each profile adds decisions and a proof to PROJECT.md. No vendor credentials or installations are required to plan.
+Use this guide only after defining the product. Run `bun run profiles` for the short list or `bun run profiles --profile web,api,shared` to print candidate libraries and proofs. Evaluate each option against the new product requirements. No vendor credentials or installations are required to plan.
 
 **Default tooling** — Bun, TypeScript for application code, bun:test, Oxlint and Oxfmt. Add Playwright for browser workflows. Use one lockfile. Keep a single package until a second runtime or deployable creates a real boundary.
 
@@ -12,7 +12,7 @@ Run `bun run profiles` for the short list. Combine choices with `bun run start -
 | Interactive web screens | React + Vite, CSS variables, Lucide, Base UI or shadcn components | Add TanStack Router for typed navigation, Query for server cache and Table for interactive grids. Each solves a different problem. |
 | Dense datasets | TanStack Table with server filtering and pagination | Profile rendering first. Add TanStack Virtual when visible rows dominate layout cost. |
 | Rich documents | Tiptap or ProseMirror | Add Yjs if two people must edit the same content concurrently. |
-| Native desktop integration | Existing shell first. Electron for Chromium and Node tooling, Tauri for small bundles with a Rust host | Use a web app when file access and OS integration are unnecessary. |
+| Native desktop integration | Electron for Chromium and Node tooling, Tauri for small bundles with a Rust host | Use a web app when file access and OS integration are unnecessary. |
 | Native mobile | Expo + React Native, secure storage for credentials | Prefer responsive web if browser capabilities cover the full flow. |
 | Voice and video | LiveKit client and server SDKs | Compare managed media cost against operating your own infrastructure at measured usage. |
 
@@ -26,8 +26,8 @@ Run `bun run profiles` for the short list. Combine choices with `bun run start -
 | Offline-first data | Local SQLite with an outbox for simple edits. Evaluate PowerSync or Electric for broad replication | Verify conflict rules, revocation and sync scope before committing. |
 | Blobs, exports, media | R2 plus authorized metadata in the system of record | Keep large payloads out of application rows. Treat signed URLs as temporary capabilities. |
 | Async delivery | Cloudflare Queues for retries, Workflows for durable multistep progress | Small synchronous actions can stay in a request. Consumers must tolerate duplicates. |
-| Identity | Existing identity provider first, then Better Auth or a managed service | Verify session revocation, tenant membership and account recovery before private data. |
-| Infrastructure | Alchemy for typed resources and stage separation. Wrangler for Worker development and dry runs | Keep current provider tooling in an adopted app until a migration earns its cost. |
+| Identity | Better Auth or a managed identity service | Verify session revocation, tenant membership and account recovery before private data. |
+| Infrastructure | Alchemy for typed resources and stage separation. Wrangler for Worker development and dry runs | Evaluate alternatives when the product needs unsupported resources. |
 | Reliability | Structured events and correlation IDs. OpenTelemetry for distributed traces, Sentry for client errors | Scrub secrets and private data before export. |
 | Billing | Hosted Stripe Checkout and verified, deduplicated webhooks | Consider a merchant of record when tax operations dominate. |
 
@@ -46,7 +46,7 @@ Run `bun run profiles` for the short list. Combine choices with `bun run start -
 
 - A landing page starts with `site`. Add a server only for the first action that needs one.
 - A shared planning tool starts with `web,api,shared`. Add `agent` if a reusable session or tool call is central.
-- A desktop records app starts with `desktop,files`. If it already exists, begin with `existing`. Preserve its UI, imports, permissions and data owner. Use synthetic records to test reopening an edit.
+- A desktop records app starts with `desktop,files`. Use synthetic records to test reopening an edit.
 - A background worker can use `api,compute` without a client.
 
 Inspect the latest compatible releases and their upstream docs before installing. Keep a short decision beside the code with the alternative, measured tradeoff and reason to reconsider. A library appearing here is an evaluation candidate.

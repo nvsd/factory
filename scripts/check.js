@@ -1,13 +1,13 @@
 import catalog from "../profiles.json"
-import { plan } from "./plan.js"
+import { compare } from "./plan.js"
 import { dirname, resolve } from "node:path"
 
 for (const [key, entry] of Object.entries(catalog)) {
   if (!entry.title || !entry.choice || !entry.proof || !Array.isArray(entry.packages))
     throw Error("Incomplete profile " + key)
-  plan("Smoke test", key, catalog)
+  compare(key, catalog)
 }
-const docs = ["README.md","AGENTS.md","PRINCIPLES.md","STACK.md","PRODUCT.md","UX.md",
+const docs = ["SETUP.md","README.md","AGENTS.md","PRINCIPLES.md","STACK.md","PRODUCT.md","UX.md",
   "ENGINEERING.md","BUSINESS.md","ROADMAP.md","HANDOFF.md","example/GUIDE.md"]
 for (const path of docs) {
   const body = await Bun.file(path).text()

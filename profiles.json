@@ -1,10 +1,4 @@
 {
-  "existing": {
-    "title": "Existing app",
-    "choice": "Keep its native runtime, UI kit, data owner, commands and release process. Map these before proposing a migration.",
-    "packages": [],
-    "proof": "Reproduce one existing flow before and after the change."
-  },
   "site": {
     "title": "Public site",
     "choice": "Astro for content and static HTML. Add React islands only where interaction earns the client cost.",
@@ -26,7 +20,7 @@
   },
   "desktop": {
     "title": "Desktop and offline",
-    "choice": "Reuse the existing shell. For a new Chromium app use Electron with a narrow preload bridge and local SQLite.",
+    "choice": "Evaluate Electron for Chromium and Node integration, with a narrow preload bridge and local SQLite.",
     "packages": [
       "electron",
       "electron-vite"

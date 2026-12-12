@@ -1,5 +1,7 @@
 # Continue the work
 
+Only describe engineering work done in the new project. For prior products, link to the outcome and feature inventory without including any implementation details.
+
 Update this file when pausing or transferring ownership. Keep it short enough to read before touching code.
 
 - **Checkout** — Repository, branch, commit and any local-only files needed.
