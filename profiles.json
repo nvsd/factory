@@ -144,19 +144,19 @@
   },
   "unused": {
     "title": "Unused code and dependencies",
-    "choice": "Use Knip as the number of entry points grows. Account for generated files and dynamic imports before removing code.",
+    "choice": "Run bun run knip to find unreachable files, dependency mistakes and unresolved imports. Register real entry points before deleting files.",
     "packages": [
       "knip@6.55.0"
     ],
-    "proof": "Confirm known entry points are reachable and investigate a genuinely unused export."
+    "proof": "Check an unused file and a missing import. Review exported APIs separately."
   },
   "structural": {
     "title": "Recurring structural mistakes",
-    "choice": "Add an ast-grep rule when a recurring syntax pattern has no suitable Oxlint rule.",
+    "choice": "Run bun run lint:patterns. Add a tested ast-grep rule for a recurring structural mistake only when the existing checks miss it.",
     "packages": [
       "@ast-grep/cli@0.51.3"
     ],
-    "proof": "Try one failing example and a similar valid case."
+    "proof": "Use valid and invalid examples with bun run test:rules."
   },
   "effect-vitest": {
     "title": "Effect integration for Vitest",

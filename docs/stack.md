@@ -2,7 +2,7 @@
 
 Use this guide only after defining the product. Run `bun run profiles` for the short list or `bun run profiles --profile web,api,shared` to print candidate libraries and proofs. Evaluate each option against the new product requirements. No vendor credentials or installations are required to plan.
 
-**Default tooling** — Bun, strict TypeScript, Effect, bun:test, effect/testing, @effect/tsgo, Oxlint and Oxfmt. Use one lockfile per independent installation. Keep a single package until a second runtime or deployable creates a real boundary.
+**Default tooling** — Bun, strict TypeScript, Effect, bun:test, effect/testing, @effect/tsgo, type-aware Oxlint, Oxfmt, Knip and ast-grep. Use one lockfile per independent installation. Keep a single package until a second runtime or deployable creates a real boundary.
 
 ## User surfaces
 
@@ -44,7 +44,7 @@ Use this guide only after defining the product. Run `bun run profiles` for the s
 
 ## Verification profiles
 
-Start with `bun test` and the services in `effect/testing`. For example, capture CLI output with TestConsole or advance scheduled work with TestClock. Add one of these profiles when the behavior needs more.
+Start with `bun test` and the services in `effect/testing`. For example, capture CLI output with TestConsole or advance scheduled work with TestClock. The `unused` and `structural` profiles describe built-in checks. Other verification profiles are optional.
 
 | Situation | Profile |
 | --- | --- |
@@ -57,7 +57,7 @@ Start with `bun test` and the services in `effect/testing`. For example, capture
 | Effect tests inside an existing Vitest suite | `effect-vitest` |
 | Microbenchmarks | `bench` |
 
-Run `bun run profiles --profile property,browser` to see packages and verification ideas. Versions in [the catalog](../profiles.json) reflect the last registry check. Confirm current releases and peer requirements before installing, especially for paired Vitest packages. When upgrading TypeScript, check [Effect compiler compatibility](https://github.com/Effect-TS/tsgo#supported-package-versions).
+Run `bun run profiles --profile property,browser` to see packages and verification ideas. Versions in [the catalog](../profiles.json) reflect the last registry check. Confirm current releases and peer requirements before installing, especially for paired Vitest packages. When upgrading TypeScript, Oxlint or oxlint-tsgolint, check [Effect compiler compatibility](https://github.com/Effect-TS/tsgo#supported-package-versions).
 
 ## Combinations
 
