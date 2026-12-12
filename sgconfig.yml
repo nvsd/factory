@@ -1,0 +1,6 @@
+ruleDirs:
+  - lint/rules
+testConfigs:
+  - testDir: lint/tests
+languageGlobs:
+  Tsx: ["**/*.ts"]

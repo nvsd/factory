@@ -1,0 +1,3 @@
+[test]
+# The optional example has its own dependencies and test command.
+pathIgnorePatterns = ["examples/shared-state/**"]

@@ -1,40 +1,57 @@
 # Factory
 
-Start an idea with a user, a visible outcome and a way to prove it worked. Pick libraries when the first workflow needs them.
+Build with Bun, Bun workspaces, strict TypeScript, Effect, React, Electron and Better Auth. Start with one person and something they should be able to accomplish.
 
-## Start here
+Use this repository as a template. Give your agent [the setup prompt](SETUP.md) and an idea. Include any references you want considered. Ask for a build in the same message if you're ready.
 
-**[Copy the setup prompt](SETUP.md)** into your first session. It establishes the ground rules and produces PROJECT.md and FEATURES.md. Supply a one-line idea and any relevant references. The agent documents only the outcomes and features people experience.
+## Base stack
 
-To create the blank product brief manually, install [Bun](https://bun.sh) and run the following in a fresh copy of Factory.
+Factory ships one opinionated base stack documented in [docs/stack.md](docs/stack.md) with shared versions in root `package.json` (`workspaces.catalog`)—no profile picker. Pull what the product needs via `"catalog:"` across `apps/*` and `packages/*`:
+
+- **Runtime & workspaces** — Bun, Bun workspaces, strict TypeScript 7, Effect 4, SQLite + Drizzle
+- **Web & desktop** — React + React Compiler, Vite, Tailwind v4, Base UI, TanStack Router, `@effect/atom-react`, Zustand, LegendList, Tiptap, Electron + `electron-vite` + `electron-builder`
+- **Auth** — Better Auth (no Clerk; mobile is left out for now)
+- **Lint & checks** — `@effect/tsgo`, type-aware Oxlint (`effecttsgo`, React, Unicorn, plus [packages/oxlint-plugin](packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep` and `bun test`
+
+## Start with the full skill library
+
+[Factory's skills](.agents/skills) cover the following tasks. Each directory has a SKILL.md entry point and keeps any deeper references beside it.
+
+- **Product** — discovery, design and performance
+- **Engineering** — Effect, debugging, test selection, unit testing and pull requests
+- **Product surfaces** — browser, component and desktop testing, focus, accessibility and right-to-left layouts
+- **Data and AI** — database and multiplayer testing, agent testing and AI evaluations
+- **Operating the project** — test-app, debug-app and feature recordings
+
+After discovery, the [setup prompt](SETUP.md) directs the agent to [trim irrelevant skills, examples, docs and tooling](SETUP.md#simplify-the-project-copy) in your new project when you ask it to build. The template keeps the full set. To recover a skill later, copy its whole directory from Factory and review its local links.
+
+## Start manually
+
+With [Bun](https://bun.sh) installed, run these from your new copy. Install the locked toolchain once. No credentials needed.
 
 ```sh
 bun install --frozen-lockfile
 bun run start --name "Field Notes"
-bun run verify
 ```
 
-Keep prior products separate and read-only. A rebuild starts with the same blank brief as a new idea. The planner refuses to overwrite an existing PROJECT.md.
+`start` creates PROJECT.md once and protects existing edits.
 
-## After discovery
+## Find guidance
 
-Use the [selection guide](STACK.md) once you know what the first demo must prove. List profiles or compare a combination without writing technical recommendations into the product brief.
+- [Agent instructions](AGENTS.md) (`CLAUDE.md` points here) and [principles](PRINCIPLES.md)
+- [Product and milestones](docs/product.md), [design](docs/design.md) and [economics](docs/business.md)
+- [Base stack](docs/stack.md), [engineering](docs/engineering.md), [testing](docs/testing.md) and [upstream attributions](UPSTREAM.md)
 
-```sh
-bun run profiles
-bun run profiles --profile web,api,shared
-```
+## Check your work
 
-## Working agreement
+`bun run check` runs strict TypeScript with Effect diagnostics, type-aware Oxlint (including `packages/oxlint-plugin`), structural checks, Oxfmt in check mode, Knip, markdown link validation, Bun tests and `ast-grep` rule tests. The same command runs in CI alongside the shared-state example checks. It leaves source files untouched.
 
-| Decision | Start here |
-| --- | --- |
-| What should survive a change of stack? | [Principles](PRINCIPLES.md) |
-| What exactly will a user do? | [Product](PRODUCT.md) · [Interaction design](UX.md) |
-| Which library fits this situation? | [Stack](STACK.md) · [Profiles](profiles.json) |
-| Who owns the data and what can fail? | [Engineering](ENGINEERING.md) · [Executable example](example/GUIDE.md) |
-| Who pays and when do we stop? | [Business](BUSINESS.md) |
-| What ships first? | [Roadmap](ROADMAP.md) |
-| How should an agent start and leave the work? | [Agent instructions](AGENTS.md) · [Handoff](HANDOFF.md) |
+- Run `bun test` or pass a test file for quick feedback. Use `effect/testing` for controlled services. See the [CLI test](scripts/plan.test.ts) and [Oxlint plugin tests](packages/oxlint-plugin/plugin.test.ts).
+- Run `bun run lint:changed` for staged, unstaged and untracked TypeScript files. Pass a base such as `bun run lint:changed origin/main` to include branch changes since the merge base.
+- Run `bun run knip` for unused files, dependencies and unresolved imports. Register dynamic entry points in [knip.json](knip.json) before acting on a report.
+- Use `bun run lint:types` for [Oxlint, Effect and custom rules](.oxlintrc.json). Run `bun run lint:patterns` for `ast-grep` structural checks and `bun run test:rules` for rule fixtures.
+- Run `bun run format` to format TypeScript source. Run `bun run typecheck`, `bun run lint` or `bun run format:check` individually to investigate a failure.
 
-[Verification](VERIFICATION.md) covers the planner, architecture, generated schedules, recovery, mutations, performance and two browser clients. Run `bun install --frozen-lockfile` before the first check. Product releases require separate evidence.
+The [shared-state example](examples/shared-state/GUIDE.md) has an independent install and checks. Root checks skip it; CI verifies it separately.
+
+Use the [optional comparison exercise](docs/experiments.md) when changing agent guidance.

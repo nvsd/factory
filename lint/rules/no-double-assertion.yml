@@ -1,0 +1,13 @@
+id: no-double-assertion
+language: Tsx
+severity: error
+message: Decode untrusted input or fix its type instead of casting through another type.
+ignores: ["**/node_modules/**", "examples/shared-state/**", "dist/**", "coverage/**"]
+rule:
+  kind: as_expression
+  has:
+    any:
+      - kind: as_expression
+      - kind: parenthesized_expression
+        has:
+          kind: as_expression

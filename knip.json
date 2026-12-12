@@ -1,0 +1,23 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "project": [
+        "scripts/**/*.{ts,tsx}"
+      ]
+    },
+    "packages/oxlint-plugin": {
+      "project": [
+        "**/*.{ts,tsx}"
+      ]
+    }
+  },
+  "ignore": [
+    "examples/shared-state/**"
+  ],
+  "ignoreDependencies": [
+    "@effect/language-service",
+    "oxlint-tsgolint",
+    "oxlint"
+  ]
+}

@@ -1,0 +1,8 @@
+id: no-double-assertion
+valid:
+  - 'const status = "ok" as const'
+  - 'const item = decode(value)'
+invalid:
+  - 'const item = value as unknown as Item'
+  - 'const item = (value as Other) as Item'
+  - 'const view = <Card value={input as unknown as Item} />'

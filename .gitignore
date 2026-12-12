@@ -13,4 +13,3 @@ coverage/
 .DS_Store
 
 .mutants-*/
-release-evidence.json

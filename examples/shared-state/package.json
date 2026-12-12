@@ -1,0 +1,21 @@
+{
+  "name": "factory-shared-state",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "walk": "bun walk.ts",
+    "mutate": "bun mutate.ts",
+    "bench": "bun bench.ts",
+    "check": "tsc --noEmit && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "fast-check": "4.11.0",
+    "playwright": "1.66.0",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "effect": "4.2.1"
+  }
+}
