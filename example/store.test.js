@@ -20,3 +20,17 @@ test("bad input and changed replays cannot mutate committed state", () => {
   expect(store.rename("a", { ...edit, title: "Sunday" }).kind).toBe("reused")
   expect(store.read()).toEqual({ title: "Friday", revision: 1 })
 })
+
+test("IDs belong to actors and normalized requests retain their original version", () => {
+  const store = createStore()
+  try {
+    expect(store.rename("a", { ...edit, title: "x".repeat(101) }).kind).toBe("invalid")
+    expect(store.rename("a", edit).kind).toBe("applied")
+    expect(store.rename("a", { ...edit, revision: 1 }).kind).toBe("reused")
+    expect(store.rename("b", edit).kind).toBe("conflict")
+    expect(store.rename("b", { ...edit, revision: 1 }).kind).toBe("applied")
+    expect(store.rename("a", { ...edit, title: " Friday " }).kind).toBe("replayed")
+  } finally {
+    store.close()
+  }
+})

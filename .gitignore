@@ -11,3 +11,6 @@ coverage/
 *.sqlite*
 *.log
 .DS_Store
+
+.mutants-*/
+release-evidence.json

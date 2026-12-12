@@ -29,3 +29,5 @@ Use plain functions for pure logic. Decode unknown input with Schema. Use Effect
 A feature GUIDE.md needs the visible outcome, invariant, counterexample and command to reproduce it. A change to a public contract needs an old-client test. A change to persistent data needs a restore check. A new dependency needs an explanation of the work it removes.
 
 For TypeScript products, add typechecking, lint, formatting and a production build to verification. For shared UI, add a two-client Playwright walk. Keep production deploys and paid calls separate. Never mount production secrets in untrusted code or assume a client-side check authorizes access.
+
+Use the [verification gates](VERIFICATION.md) to keep the checks reproducible. Each new runtime boundary needs a failing import example. Each additional storage owner needs its own restart and restore tests.
