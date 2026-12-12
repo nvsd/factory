@@ -1,11 +1,11 @@
 ---
 name: unit-tests
-description: "Implement and troubleshoot focused Bun and Effect tests for a chosen behavior."
+description: "Implement and troubleshoot focused Vitest and Effect tests for a chosen behavior."
 ---
 
 # Make one failure reproducible
 
-Start with the owning package's test command. In Factory, try `bun test ./scripts/plan.test.ts -t "preserves user edits"`. Read the test setup and trace the real entry point. Choose an expected result independent of the implementation. Replace only dependencies outside the claim.
+Start with the owning package's test command. In Factory, try `bunx vitest run scripts/plan.test.ts -t "preserves user edits"`. Read the test setup and trace the real entry point. Choose an expected result independent of the implementation. Replace only dependencies outside the claim.
 
 - For scheduling, cancellation and background work, use [completion signals and clocks](references/async.md).
 - For failing suites that pass alone, process tests or temporary state, use [isolation and diagnosis](references/isolation.md).

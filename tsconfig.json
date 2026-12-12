@@ -27,6 +27,7 @@
             ],
             "options": {
               "allowedUnstableApis": [
+                "@effect/vitest",
                 "effect/testing/TestConsole",
                 "effect/testing/TestClock"
               ]

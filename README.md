@@ -12,7 +12,7 @@ Factory ships one opinionated base stack documented in [docs/stack.md](docs/stac
 - **Web & desktop** — React + React Compiler, Vite, Tailwind v4, Base UI, TanStack Router, TanStack DB (default for instant local-first UX) + TanStack Query (fallback), LegendList, Tiptap, Electron + `electron-vite` + `electron-builder`
 - **Cloud, IaC & auth** — Effect-native Alchemy v2 (`@alchemy.run/cloudflare`, `@alchemy.run/planetscale`, `@alchemy.run/drizzle`), Cloudflare Workers/Durable Objects/R2/Queues/Workflows/AI Gateway/Flagship + `cf` CLI (never `wrangler`), PlanetScale via Cloudflare Hyperdrive, and Better Auth (no Clerk; mobile is left out for now)
 - **Observability & analytics** — PostHog, Sentry (`@sentry/react`, `@sentry/electron`, `@sentry/cloudflare`), Cloudflare Workers Observability (Logs & Traces), and `@effect/opentelemetry`
-- **Lint & checks** — `@effect/tsgo`, type-aware Oxlint (`effecttsgo`, React, Unicorn, plus [packages/oxlint-plugin](packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep` and `bun test`
+- **Lint & checks** — `@effect/tsgo`, type-aware Oxlint (`effecttsgo`, React, Unicorn, plus [packages/oxlint-plugin](packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep` and Vitest (`@effect/vitest`)
 
 ## Start with the full skill library
 
@@ -45,9 +45,9 @@ bun run start --name "Field Notes"
 
 ## Check your work
 
-`bun run check` runs strict TypeScript with Effect diagnostics, type-aware Oxlint (including `packages/oxlint-plugin`), structural checks, Oxfmt in check mode, Knip, markdown link validation, Bun tests and `ast-grep` rule tests. The same command runs in CI alongside the shared-state example checks. It leaves source files untouched.
+`bun run check` runs strict TypeScript with Effect diagnostics, type-aware Oxlint (including `packages/oxlint-plugin`), structural checks, Oxfmt in check mode, Knip, markdown link validation, Vitest tests and `ast-grep` rule tests. The same command runs in CI alongside the shared-state example checks. It leaves source files untouched.
 
-- Run `bun test` or pass a test file for quick feedback. Use `effect/testing` for controlled services. See the [CLI test](scripts/plan.test.ts) and [Oxlint plugin tests](packages/oxlint-plugin/plugin.test.ts).
+- Run `bun run test` or `bunx vitest run <file>` for quick feedback. Use `@effect/vitest` and `effect/testing` for controlled services. See the [CLI test](scripts/plan.test.ts) and [Oxlint plugin tests](packages/oxlint-plugin/plugin.test.ts).
 - Run `bun run lint:changed` for staged, unstaged and untracked TypeScript files. Pass a base such as `bun run lint:changed origin/main` to include branch changes since the merge base.
 - Run `bun run knip` for unused files, dependencies and unresolved imports. Register dynamic entry points in [knip.json](knip.json) before acting on a report.
 - Use `bun run lint:types` for [Oxlint, Effect and custom rules](.oxlintrc.json). Run `bun run lint:patterns` for `ast-grep` structural checks and `bun run test:rules` for rule fixtures.

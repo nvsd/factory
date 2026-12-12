@@ -5,8 +5,8 @@ Factory uses one opinionated base stack on **Bun and Bun workspaces** (`apps/*`,
 ## Runtime, workspaces and tooling
 
 - **Runtime & workspaces** — Bun (`bun@1.4.5`), Bun workspaces, one root `bun.lock`, strict TypeScript 7, Effect 4 (`effect` including built-in `effect/Schema`, `effect/rpc` and `effect/http-api`, plus `@effect/platform-bun`, `@effect/platform-node`, `@effect/sql-pg`, `@effect/sql-sqlite-bun`, `@effect/sql-sqlite-do`, `@effect/opentelemetry`).
-- **Checks built in** — `@effect/tsgo` (Effect-aware typecheck), type-aware Oxlint (`effecttsgo`, React, Unicorn, and custom rules in [packages/oxlint-plugin](../packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep`, `bun test`, and `effect/testing` (`TestClock`, `TestConsole`).
-- **Additional testing when needed** — `@playwright/test` for real browser workflows, `@electric-sql/pglite` for offline Postgres tests without Docker, `@alchemy.run/test` for IaC tests, `fast-check` for property/sequence tests, and `tinybench` for repeatable microbenchmarks.
+- **Checks built in** — `@effect/tsgo` (Effect-aware typecheck), type-aware Oxlint (`effecttsgo`, React, Unicorn, and custom rules in [packages/oxlint-plugin](../packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep`, `vitest` + `@effect/vitest`, and `effect/testing` (`TestClock`, `TestConsole`).
+- **Additional testing when needed** — `@vitest/browser-playwright` and `@playwright/test` for real browser component and workflow tests, `@electric-sql/pglite` for offline Postgres tests without Docker, `@alchemy.run/test` for IaC tests, `fast-check` for property/sequence tests, and `tinybench` for repeatable microbenchmarks.
 - **Upgrades** — When upgrading TypeScript, Oxlint or `oxlint-tsgolint`, check [Effect compiler compatibility](https://github.com/Effect-TS/tsgo#supported-package-versions).
 
 ## Web and UI (`apps/web`)

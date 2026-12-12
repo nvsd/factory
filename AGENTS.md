@@ -17,7 +17,7 @@ Understand what the person should be able to do. Read PROJECT.md when present, t
 ## Engineering standards
 
 - Write application logic, scripts, workers, examples and tests in strict TypeScript with Effect. Keep browser logic in TypeScript modules. No handwritten JavaScript, including inline scripts and code strings.
-- Prefer Bun and Bun workspaces (`apps/*`, `packages/*`, `infra/*`, root `workspaces.catalog`). Use the unified base stack in [Stack](docs/stack.md)—React, Vite, Tailwind v4, Base UI, TanStack Router, TanStack DB by default (TanStack Query where collections do not fit), Electron for desktop, Better Auth for identity (no Clerk), Cloudflare primitives where available with PlanetScale via Cloudflare Hyperdrive (`@effect/sql-pg` + `drizzle-orm/effect-postgres`) and Effect-native Alchemy v2 IaC (`infra/<service>/alchemy.run.ts`), PostHog + Sentry + Cloudflare Observability by default, and no mobile for now. Always use the `cf` CLI (invoked via Node)—never `wrangler`. Third-party runtimes and native dependencies are fine. Get explicit direction before authoring custom code in another programming language.
+- Prefer Bun and Bun workspaces (`apps/*`, `packages/*`, `infra/*`, root `workspaces.catalog`). Follow the base stack in [Stack](docs/stack.md): Effect 4 end-to-end (`effect/rpc`, `effect/http-api`, no oRPC), TanStack Router + TanStack DB for instant UIs, Electron for desktop, Better Auth (no Clerk), Cloudflare + PlanetScale/Hyperdrive + Alchemy v2 IaC + `cf` CLI (never `wrangler`), and no mobile for now. Third-party runtimes and native dependencies are fine; get explicit direction before authoring custom code in another programming language.
 - Borrow maintained libraries and platform capabilities before building. Choose cutting-edge tools when they improve the outcome. Check current official docs for unfamiliar or changing technology.
 - Always consult the [installed Effect guidance](.agents/skills/effect/SKILL.md) for Effect work. Buy into Effect 4 across orchestration, failures, resource lifetimes, wire contracts (`effect/Schema`), RPC (`effect/rpc`) and HTTP APIs (`effect/http-api`)—no oRPC. Infer types where clear. Avoid `any` and casts that hide missing validation.
 - Keep the main path readable. Put platform quirks at the boundary, pure decisions in typed functions and related behavior together. Fix causes and remove obsolete paths.
@@ -31,7 +31,7 @@ Open the matching `.agents/skills/<name>/SKILL.md` when the task calls for it. R
 | Establish outcomes or shape the interaction | `discovery` for scope, `design` for the experience |
 | Choose a library or service boundary | [Stack](docs/stack.md) and [engineering](docs/engineering.md) |
 | Diagnose a defect | `debugging` for cause, `debug-app` for this project's runtime |
-| Choose coverage or implement a test | `testing` for the decision, `unit-tests` for Bun and Effect techniques |
+| Choose coverage or implement a test | `testing` for the decision, `unit-tests` for Vitest and Effect techniques |
 | Verify visible behavior | `test-app` for local setup, then `browser-testing`, `component-tests` or `desktop-testing` for the affected surface |
 | Review interaction details | `accessibility`, `focus-states` or `rtl-development` |
 | Verify durability or delivery | `database-testing` or `multiplayer-testing` |
@@ -43,7 +43,7 @@ Open the matching `.agents/skills/<name>/SKILL.md` when the task calls for it. R
 - For bugs, reproduce the failure first when practical. Repeat the same action and assertion after the fix. Setup failures are inconclusive.
 - Trace the action through existing entry points and affected clients. Try recovery, cancellation or a return visit where relevant. Preserve drafts on failure.
 - For visible changes, use the actual client with realistic inputs. Inspect the result and refine rough edges.
-- Use focused Bun tests and controlled services from `effect/testing` where helpful. Use `bun run lint:changed` for local Git edits. Run `bun run check` and relevant independent package checks. Keep ordinary checks local and non-billable.
+- Use focused Vitest tests (`@effect/vitest`) and controlled services from `effect/testing` where helpful. Use `bun run lint:changed` for local Git edits. Run `bun run check` and relevant independent package checks. Keep ordinary checks local and non-billable.
 - Explain narrow diagnostic suppressions. Verify entry points before deleting anything Knip flags. Keep a permanent test for a consequential gap in existing safeguards. Temporary evidence is fine.
 
 Report what changed, what you observed and any meaningful uncertainty. Keep evidence proportional to the claim.

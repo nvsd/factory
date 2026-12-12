@@ -1,10 +1,11 @@
-import { expect, test } from "bun:test"
-import { mkdtemp, rm } from "node:fs/promises"
+import { spawnSync } from "node:child_process"
+import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+import { expect, it } from "vitest"
 
-const repoRoot = resolve(import.meta.dir, "..", "..")
-const pluginPath = resolve(import.meta.dir, "index.ts")
+const repoRoot = resolve(import.meta.dirname, "..", "..")
+const pluginPath = resolve(import.meta.dirname, "index.ts")
 const oxlintBin = resolve(repoRoot, "node_modules", ".bin", "oxlint")
 
 async function runRule(ruleName: string, filename: string, source: string) {
@@ -12,25 +13,28 @@ async function runRule(ruleName: string, filename: string, source: string) {
   try {
     const configPath = join(dir, ".oxlintrc.json")
     const filePath = join(dir, filename)
-    await Bun.write(
+    await writeFile(
       configPath,
       JSON.stringify({
         jsPlugins: [pluginPath],
         rules: { [ruleName]: "error" }
       })
     )
-    await Bun.write(filePath, source)
-    const run = Bun.spawnSync([oxlintBin, "--config", configPath, filePath], { cwd: repoRoot })
+    await writeFile(filePath, source)
+    const run = spawnSync(oxlintBin, ["--config", configPath, filePath], {
+      cwd: repoRoot,
+      encoding: "utf8"
+    })
     return {
-      exitCode: run.exitCode,
-      output: run.stdout.toString() + run.stderr.toString()
+      exitCode: run.status,
+      output: `${run.stdout}${run.stderr}`
     }
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
 }
 
-test("no-real-time-wait-in-tests catches Bun.sleep and formatted Promise setTimeout", async () => {
+it("no-real-time-wait-in-tests catches Bun.sleep and formatted Promise setTimeout", async () => {
   const bunSleep = await runRule(
     "factory/no-real-time-wait-in-tests",
     "sample.test.ts",
@@ -51,7 +55,7 @@ test("no-real-time-wait-in-tests catches Bun.sleep and formatted Promise setTime
   expect(clean.exitCode).toBe(0)
 })
 
-test("no-mock-soup-in-tests catches Bun mock.module and Layer.mock", async () => {
+it("no-mock-soup-in-tests catches Bun mock.module, vi.mock and Layer.mock", async () => {
   const bunMock = await runRule(
     "factory/no-mock-soup-in-tests",
     "sample.test.ts",
@@ -59,6 +63,14 @@ test("no-mock-soup-in-tests catches Bun mock.module and Layer.mock", async () =>
   )
   expect(bunMock.exitCode).not.toBe(0)
   expect(bunMock.output).toContain("factory(no-mock-soup-in-tests)")
+
+  const vitestMock = await runRule(
+    "factory/no-mock-soup-in-tests",
+    "sample.test.ts",
+    'import { vi } from "vitest"\nvi.mock("./db", () => ({}))\n'
+  )
+  expect(vitestMock.exitCode).not.toBe(0)
+  expect(vitestMock.output).toContain("factory(no-mock-soup-in-tests)")
 
   const layerMock = await runRule(
     "factory/no-mock-soup-in-tests",
@@ -69,7 +81,7 @@ test("no-mock-soup-in-tests catches Bun mock.module and Layer.mock", async () =>
   expect(layerMock.output).toContain("factory(no-mock-soup-in-tests)")
 })
 
-test("require-suppression-reason and no-unreasoned-state-sync work together", async () => {
+it("require-suppression-reason and no-unreasoned-state-sync work together", async () => {
   const bareEffect = await runRule(
     "factory/no-unreasoned-state-sync",
     "View.tsx",

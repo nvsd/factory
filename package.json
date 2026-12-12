@@ -23,6 +23,7 @@
       "@effect/sql-pg": "4.2.1",
       "@effect/sql-sqlite-bun": "4.2.1",
       "@effect/sql-sqlite-do": "4.2.1",
+      "@effect/vitest": "4.2.1",
       "@electric-sql/pglite": "^0.6.3",
       "@ff-labs/fff-bun": "^0.11.0",
       "@legendapp/list": "4.0.0-next.5",
@@ -48,6 +49,7 @@
       "@types/react": "^19.3.3",
       "@types/react-dom": "^19.3.0",
       "@vitejs/plugin-react": "^6.3.1",
+      "@vitest/browser-playwright": "^5.1.2",
       "alchemy": "2.0.0-beta.88",
       "babel-plugin-react-compiler": "^1.0.0",
       "better-auth": "^1.7.30",
@@ -71,8 +73,12 @@
       "tailwindcss": "^4.3.5",
       "tinybench": "^6.2.5",
       "typescript": "7.0.2",
-      "vite": "^8.4.2"
+      "vite": "^8.4.2",
+      "vitest": "^5.1.2"
     }
+  },
+  "overrides": {
+    "effect": "catalog:"
   },
   "scripts": {
     "start": "bun scripts/start.ts",
@@ -80,8 +86,8 @@
     "lint": "bun run lint:types && bun run lint:patterns",
     "format": "oxfmt --write \"**/*.{ts,tsx}\"",
     "format:check": "oxfmt --check \"**/*.{ts,tsx}\"",
-    "test": "bun test",
-    "check": "bun run typecheck && bun run lint && bun run format:check && bun run knip && bun scripts/check.ts && bun test && bun run test:rules",
+    "test": "vitest run",
+    "check": "bun run typecheck && bun run lint && bun run format:check && bun run knip && bun scripts/check.ts && bun run test && bun run test:rules",
     "lint:types": "effect-tsgo oxlint --type-aware --deny-warnings --report-unused-disable-directives-severity=error",
     "lint:patterns": "ast-grep scan",
     "test:rules": "ast-grep test --skip-snapshot-tests",
@@ -94,12 +100,14 @@
   "devDependencies": {
     "@ast-grep/cli": "0.51.3",
     "@effect/tsgo": "0.77.1",
+    "@effect/vitest": "catalog:",
     "@types/bun": "catalog:",
     "knip": "6.55.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "packageManager": "bun@1.4.5"
 }

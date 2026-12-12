@@ -9,7 +9,7 @@ Identify the running revision, actor, service and data owner. Follow one operati
 
 ## Factory before a product exists
 
-For a CLI brief issue, run `bun test ./scripts/plan.test.ts -t "reports guidance"` to isolate the command handler with `TestConsole`, or `bun test ./packages/oxlint-plugin/plugin.test.ts` for custom lint rule failures. If only the CLI fails, check working directory, argument forwarding and process exit.
+For a CLI brief issue, run `bunx vitest run scripts/plan.test.ts -t "reports guidance"` to isolate the command handler with `TestConsole`, or `bunx vitest run packages/oxlint-plugin/plugin.test.ts` for custom lint rule failures. If only the CLI fails, check working directory, argument forwarding and process exit.
 
 For a failed development check, run the specific failing command from package.json. Keep the first diagnostic. A passing changed-file check covers only its selected files. Use `bun run check` for the full starter.
 
