@@ -27,7 +27,7 @@ const lint = Effect.gen(function* () {
     catch: String
   })
   const files = [...new Set((tracked + untracked).split("\0"))]
-    .filter((file) => /\.tsx?$/.test(file) && !/^(examples\/shared-state|dist|coverage)\//.test(file))
+    .filter((file) => /\.tsx?$/.test(file) && !/^(examples|dist|coverage)\//.test(file))
     .map((file) => "./" + file)
 
   if (!files.length) return yield* Console.log("No changed TypeScript files")

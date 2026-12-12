@@ -204,7 +204,7 @@
     }
   ],
   "ignorePatterns": [
-    "examples/shared-state/**",
+    "examples/**",
     "dist/**",
     "coverage/**"
   ]

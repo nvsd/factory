@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "checks": [
+    {
+      "name": "typecheck",
+      "passed": true,
+      "durationMs": 1497,
+      "summary": "ok"
+    },
+    {
+      "name": "lint:types",
+      "passed": true,
+      "durationMs": 1544,
+      "summary": "ok"
+    },
+    {
+      "name": "lint:patterns",
+      "passed": true,
+      "durationMs": 968,
+      "summary": "ok"
+    },
+    {
+      "name": "format:check",
+      "passed": true,
+      "durationMs": 102,
+      "summary": "ok"
+    },
+    {
+      "name": "test",
+      "passed": true,
+      "durationMs": 3120,
+      "summary": "ok"
+    },
+    {
+      "name": "build:web",
+      "passed": true,
+      "durationMs": 2216,
+      "summary": "ok"
+    },
+    {
+      "name": "build:desktop",
+      "passed": true,
+      "durationMs": 1079,
+      "summary": "ok"
+    }
+  ],
+  "catalogDrift": [],
+  "duplicatePackages": [],
+  "mutations": {
+    "total": 8,
+    "killed": 8,
+    "probes": [
+      {
+        "id": "floating-effect",
+        "targetFile": "apps/server/src/notes.ts",
+        "expectedGate": "typecheck",
+        "killed": true,
+        "durationMs": 541,
+        "diagnosticSnippet": "apps/server/src/notes.ts(28,3): error TS377001: This Effect value is neither yielded nor used in an assignment. effect(floatingEffect)"
+      },
+      {
+        "id": "unreasoned-use-effect",
+        "targetFile": "apps/web/src/App.tsx",
+        "expectedGate": "lint:types",
+        "killed": true,
+        "durationMs": 676,
+        "diagnosticSnippet": "x react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders"
+      },
+      {
+        "id": "test-sleep",
+        "targetFile": "apps/desktop/src/main/ipc.test.ts",
+        "expectedGate": "lint:types",
+        "killed": true,
+        "durationMs": 547,
+        "diagnosticSnippet": "x factory(no-real-time-wait-in-tests): Real-clock wait in a test. Await the `Deferred`/`Queue`/event that marks the milestone, or run under `it.effect` and `Tes"
+      },
+      {
+        "id": "double-assertion",
+        "targetFile": "apps/desktop/src/main/ipc.ts",
+        "expectedGate": "lint:patterns",
+        "killed": true,
+        "durationMs": 89,
+        "diagnosticSnippet": "error[no-double-assertion]: Decode untrusted input or fix its type instead of casting through another type."
+      },
+      {
+        "id": "auth-bypass",
+        "targetFile": "apps/server/src/rpc.ts",
+        "expectedGate": "test",
+        "killed": true,
+        "durationMs": 1519,
+        "diagnosticSnippet": "RUN  v5.1.2 /private/var/folders/dc/_35s5f0n1b324362jr0_mg7h0000gn/T/factory-golden-eval-412E8x"
+      },
+      {
+        "id": "conflict-bypass",
+        "targetFile": "apps/server/src/notes.ts",
+        "expectedGate": "test",
+        "killed": true,
+        "durationMs": 1533,
+        "diagnosticSnippet": "RUN  v5.1.2 /private/var/folders/dc/_35s5f0n1b324362jr0_mg7h0000gn/T/factory-golden-eval-d6xwe1"
+      },
+      {
+        "id": "pii-leak",
+        "targetFile": "packages/observability/src/index.ts",
+        "expectedGate": "test",
+        "killed": true,
+        "durationMs": 376,
+        "diagnosticSnippet": "RUN  v5.1.2 /private/var/folders/dc/_35s5f0n1b324362jr0_mg7h0000gn/T/factory-golden-eval-OzISmI"
+      },
+      {
+        "id": "desktop-ipc-origin-bypass",
+        "targetFile": "apps/desktop/src/main/ipc.ts",
+        "expectedGate": "test",
+        "killed": true,
+        "durationMs": 410,
+        "diagnosticSnippet": "RUN  v5.1.2 /private/var/folders/dc/_35s5f0n1b324362jr0_mg7h0000gn/T/factory-golden-eval-tn7Ikr"
+      }
+    ]
+  },
+  "bundle": {
+    "webJsGzipBytes": 588421,
+    "webCssGzipBytes": 2899,
+    "webTotalGzipBytes": 591320,
+    "desktopMainBytes": 2371
+  },
+  "latency": {
+    "optimisticInsertMeanMs": 0.016,
+    "optimisticInsertP95Ms": 0.024,
+    "optimisticUpdateMeanMs": 0.018,
+    "optimisticUpdateP95Ms": 0.032,
+    "budgetP95Ms": 5
+  }
+}
