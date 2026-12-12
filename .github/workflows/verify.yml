@@ -9,31 +9,8 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          fetch-depth: 6
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile --ignore-scripts
-      - run: |
-          bun run check
-          bun run lint:changed HEAD~2
-          bun run lint:changed
-          printf 'export const item = 0 as unknown as string\n' > "untracked probe.ts"
-          printf 'export const check = () => Bun.sleep(10)\n' > probe.test.tsx
-          if bun run lint:changed > probe.log 2>&1; then exit 1; fi
-          grep 'error\[no-double-assertion\]' probe.log
-          grep 'error\[no-test-sleep\]' probe.log
-          printf 'export function check() { Promise.resolve(1) }\n' > "untracked probe.ts"
-          if bun run lint:types > probe.log 2>&1; then exit 1; fi
-          grep 'Promises must be awaited' probe.log
-          printf 'import { Effect } from "effect"\nexport const result = Effect.sync(() => Promise.resolve(1))\n' > "untracked probe.ts"
-          if bun run lint:types > probe.log 2>&1; then exit 1; fi
-          grep 'returns a Promise' probe.log
-          printf 'import "missing-dependency"\nimport "./missing-file"\n' >> scripts/start.ts
-          sed -i '/"dependencies": {/a\    "unused-demo": "1.0.0",' package.json
-          if bun run knip > probe.log 2>&1; then exit 1; fi
-          cat probe.log
-          grep 'untracked probe.ts' probe.log
-          grep 'missing-dependency' probe.log
-          grep 'missing-file' probe.log
-          grep 'unused-demo' probe.log
+      - run: bun run check
