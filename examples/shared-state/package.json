@@ -4,12 +4,18 @@
   "type": "module",
   "scripts": {
     "test": "bun test",
-    "walk": "bun walk.js",
-    "mutate": "bun mutate.js",
-    "bench": "bun bench.js"
+    "walk": "bun walk.ts",
+    "mutate": "bun mutate.ts",
+    "bench": "bun bench.ts",
+    "check": "tsc --noEmit && bun test"
   },
   "devDependencies": {
+    "@types/bun": "1.4.5",
     "fast-check": "4.11.0",
-    "playwright": "1.66.0"
+    "playwright": "1.66.0",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "effect": "4.2.1"
   }
 }

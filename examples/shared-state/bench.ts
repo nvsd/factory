@@ -1,16 +1,17 @@
-import { createStore } from "./store.js"
+import { Effect } from "effect"
+import { openStore } from "./store.ts"
 import assert from "node:assert/strict"
 
-const start = performance.now()
-const store = createStore()
-const openMs = performance.now() - start
-const samples = []
-try {
+const bench = Effect.gen(function* () {
+  const start = performance.now()
+  const store = yield* openStore()
+  const openMs = performance.now() - start
+  const samples: number[] = []
   for (let revision = 0; revision < 1000; revision++) {
     const request = { revision, id: String(revision), title: "Friday" }
     const t = performance.now()
-    const first = store.rename("a", request)
-    const retry = store.rename("a", request)
+    const first = yield* store.rename("a", request)
+    const retry = yield* store.rename("a", request)
     samples.push(performance.now() - t)
     assert.equal(first.kind, "applied")
     assert.equal(retry.kind, "replayed")
@@ -20,6 +21,6 @@ try {
   console.log(JSON.stringify({ workload: "memory write + replay", openMs, p95Ms,
     p50Ms: samples[499], rssBytes: process.memoryUsage().rss, count: samples.length }))
   assert.ok(p95Ms <= 10, "Write and replay exceeded the 10 ms smoke budget")
-} finally {
-  store.close()
-}
+})
+
+Effect.runSync(Effect.scoped(bench))

@@ -12,7 +12,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run check
-      - run: |
-          bun test
-          bun run start --name "Field Notes"
-          bun run profiles --profile web,api,shared
+      - working-directory: examples/shared-state
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          bun run check
+          bun run mutate
+          bun run bench
+          bun run playwright install --with-deps chromium --only-shell
+          bun run walk
