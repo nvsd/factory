@@ -3,9 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "bun scripts/start.js",
-    "profiles": "bun scripts/start.js --list",
-    "check": "bun scripts/check.js && bun test ./scripts",
+    "start": "bun scripts/start.ts",
+    "profiles": "bun scripts/start.ts --list",
+    "check": "tsc --noEmit && bun scripts/check.ts && bun test ./scripts",
     "test": "bun test"
+  },
+  "dependencies": {
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
   }
 }
