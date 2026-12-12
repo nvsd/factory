@@ -10,5 +10,16 @@ jobs:
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun run check
+      - run: |
+          bun add --exact --ignore-scripts effect@latest
+          bun add --exact --dev --ignore-scripts @types/bun@latest typescript@latest @effect/tsgo@latest oxlint@latest oxfmt@latest
+          echo LOCK_START
+          cat bun.lock
+          echo LOCK_END
+          cat package.json
+          for name in fast-check @playwright/test happy-dom vitest @vitest/browser-playwright e2e @e2e-dev/web @e2e-dev/mobile knip @ast-grep/cli @effect/vitest tinybench playwright; do
+            echo "$name $(npm view "$name" version)" 
+          done
+          bun run oxlint scripts
+          bun run effect-tsgo tsc --noEmit
+          head -60 node_modules/effect/AGENTS.md

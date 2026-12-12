@@ -12,9 +12,24 @@
     ],
     "lib": [
       "ESNext"
+    ],
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnosticSeverity": {
+          "floatingEffect": "error"
+        }
+      }
     ]
   },
   "include": [
-    "scripts/**/*.ts"
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "examples/shared-state",
+    "node_modules",
+    "dist",
+    "coverage"
   ]
 }
