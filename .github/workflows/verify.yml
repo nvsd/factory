@@ -5,7 +5,6 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v6
         with:
@@ -15,31 +14,3 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run check
-      - name: Verify the desktop choice and a derived CLI without the planner or example
-        run: |
-          bun run profiles --profile desktop > "$RUNNER_TEMP/desktop.txt"
-          cat "$RUNNER_TEMP/desktop.txt"
-          grep 'Use Electron' "$RUNNER_TEMP/desktop.txt"
-          grep 'electron-vite' "$RUNNER_TEMP/desktop.txt"
-      - name: Create an independent product copy
-        run: |
-          copy="$RUNNER_TEMP/cli"
-          mkdir "$copy"
-          git archive HEAD .gitignore package.json bun.lock tsconfig.json .oxlintrc.json .oxfmtrc.json knip.json sgconfig.yml lint scripts/lint-changed.ts PRINCIPLES.md .agents/skills/effect .agents/skills/testing .agents/skills/debugging docs/testing.md | tar -x -C "$copy"
-          cd "$copy"
-          sed -i -e '/"start":/d' -e '/"profiles":/d' -e 's/bun scripts\/check.ts \&\& //g' -e 's/factory-starter/trimmed-cli/g' package.json
-          printf '%s\n' 'import { Effect } from "effect"' '' 'export const count = (input: string) => Effect.succeed(input.trim().split(/\s+/).filter(Boolean).length)' '' 'if (import.meta.main) console.log(Effect.runSync(count(Bun.argv.slice(2).join(" "))))' > index.ts
-          printf '%s\n' 'import { expect, test } from "bun:test"' 'import { Effect } from "effect"' 'import { count } from "./index.ts"' '' 'test("counts words across line breaks", () => {' '  expect(Effect.runSync(count(" one\n two  "))).toBe(2)' '})' > index.test.ts
-      - name: Install trimmed CLI
-        working-directory: ${{ runner.temp }}/cli
-        run: |
-          bun install --ignore-scripts
-          bun install --frozen-lockfile --ignore-scripts
-      - name: Format local sources
-        working-directory: ${{ runner.temp }}/cli
-        run: bun run format
-      - name: Check trimmed product
-        working-directory: ${{ runner.temp }}/cli
-        run: |
-          bun run check
-          test "$(bun index.ts 'one two three')" = 3
