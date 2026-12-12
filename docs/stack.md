@@ -2,7 +2,7 @@
 
 Use this guide only after defining the product. Run `bun run profiles` for the short list or `bun run profiles --profile web,api,shared` to print candidate libraries and proofs. Evaluate each option against the new product requirements. No vendor credentials or installations are required to plan.
 
-**Default tooling** — Bun, TypeScript for application code, bun:test, Oxlint and Oxfmt. Add Playwright for browser workflows. Use one lockfile. Keep a single package until a second runtime or deployable creates a real boundary.
+**Default tooling** — Bun, strict TypeScript, Effect and bun:test. Add Oxlint and Oxfmt when useful. Add Playwright for browser workflows. Use one lockfile. Keep a single package until a second runtime or deployable creates a real boundary.
 
 ## User surfaces
 
@@ -38,7 +38,7 @@ Use this guide only after defining the product. Run `bun run profiles` for the s
 | Single classification, extraction or completion | Gateway HTTP API plus Effect Schema for output | Malformed output fails safely. A single request needs no autonomous agent. |
 | Sessions, tools and delegation | OpenCode Effect SDK. Workerd adapter on Workers, trusted local CLI for developer tasks | Restore a session, isolate tenants, deny unauthorized tools and test interrupted calls. |
 | Model choice | Cloudflare AI Gateway for Workers AI or Vercel AI Gateway for multi-provider routing | Verify the provider-specific ID in the current catalog. Compare DeepSeek Flash against another model on the same private evaluation set. |
-| Isolated file workspace | Cloudflare Computer for file-oriented work, Dynamic Workers for constrained JS | Verify restore, permissions and cleanup. Confirm the execution capabilities the task requires. |
+| Isolated file workspace | Cloudflare Computer for file-oriented work, Dynamic Workers for isolated TypeScript bundles | Verify restore, permissions and cleanup. Confirm the execution capabilities the task requires. |
 | Native dependencies, browsers or full Linux | Compare Cloudflare Containers, Blaxel, E2B and Vercel Sandbox | Measure cold start, resume, network controls, idle cost and cleanup using the same task. |
 | Hosting generated apps | Static assets on R2 or platform assets, a Worker for routing, separate compute for dynamic workloads | Stop the builder and verify the published app still serves requests. |
 

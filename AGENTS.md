@@ -12,6 +12,8 @@ Help someone accomplish the intended task. Read PROJECT.md when present, the rel
 
 ## Build
 
+- Use strict TypeScript and Effect for all application code, scripts, workers, examples and tests. Keep browser code in TypeScript modules. Avoid handwritten JavaScript, including inline scripts and code strings.
+- Use Effect for orchestration, failures and resource lifetimes. Use Schema at untrusted boundaries. Keep pure calculations as typed functions.
 - Prefer Bun where supported. Look for existing libraries and platform capabilities before building. Use cutting-edge tools when they improve the result.
 - Check current official docs for unfamiliar or changing technology. For Effect always consult the documentation for the installed version.
 - Keep related behavior together. Fix causes, remove obsolete paths and avoid speculative layers.

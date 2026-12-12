@@ -1,6 +1,6 @@
 # Choose the simplest owner
 
-Start with one feature and one deployable when possible. Extract a contract when another runtime needs it. Use language and framework boundaries that fit the product.
+Write all source in strict TypeScript. Use Effect for orchestration and Schema for decoding. Start with one feature and one deployable when possible. Extract a contract when another runtime needs it. Use language and framework boundaries that fit the product.
 
 | Situation | Approach |
 | --- | --- |

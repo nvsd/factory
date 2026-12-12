@@ -13,7 +13,7 @@ Use supplied references only for outcomes and features. Treat them as read-only 
 
 Create or refine a concise PROJECT.md describing the ideal experience, constraints and first useful workflow. Preserve existing decisions. Add FEATURES.md if an inventory helps. Separate observations and explicit requests from proposals. Call out important unknowns and challenge weak assumptions.
 
-Choose the smallest complete experience with one compelling distinction. If I asked you to build, continue now. Choose appropriate current tools, use the product, improve rough edges and show what works. If I asked for discovery only, stop at the brief. Ask only questions that would change the result.
+Choose the smallest complete experience with one compelling distinction. If I asked you to build, continue now. Use strict TypeScript, Effect and Bun. Choose complementary tools, use the product, improve rough edges and show what works. If I asked for discovery only, stop at the brief. Ask only questions that would change the result.
 ```
 
 For example, a volunteer can identify households that still need a reminder. Confirming a reply removes that household from the list. A failed save preserves the draft.

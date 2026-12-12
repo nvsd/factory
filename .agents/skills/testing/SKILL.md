@@ -5,7 +5,7 @@ description: Select a reproduction and decide which regression tests deserve to 
 
 # Test the behavior
 
-Read [proof and ownership](../../../docs/testing.md). Find the closest existing test that observes the contract. Run the focused case, for example `bun test ./scripts/plan.test.js -t "preserves user edits"`.
+Read [proof and ownership](../../../docs/testing.md). Find the closest existing test that observes the contract. Run the focused case, for example `bun test ./scripts/plan.test.ts -t "preserves user edits"`.
 
 Drive the real entry point. Control clocks and external inputs when useful. Derive expectations from the user requirement. If moving coverage for a critical path, temporarily break the owner in an isolated copy and check the intended assertion fails.
 
