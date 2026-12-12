@@ -1,0 +1,20 @@
+{
+  "name": "@field-notes/observability",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./web": "./src/web.ts",
+    "./server": "./src/server.ts",
+    "./desktop": "./src/desktop.ts"
+  },
+  "dependencies": {
+    "@effect/opentelemetry": "catalog:",
+    "@sentry/cloudflare": "catalog:",
+    "@sentry/electron": "catalog:",
+    "@sentry/react": "catalog:",
+    "effect": "catalog:",
+    "posthog-js": "catalog:",
+    "posthog-node": "catalog:"
+  }
+}

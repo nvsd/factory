@@ -17,3 +17,6 @@ jobs:
       - name: Verify shared-state example
         working-directory: examples/shared-state
         run: bun install --frozen-lockfile --ignore-scripts && bun run check && bun run mutate
+      - name: Evaluate golden example
+        working-directory: examples/field-notes
+        run: bun install --frozen-lockfile --ignore-scripts && bun run evaluate

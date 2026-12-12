@@ -1,0 +1,11 @@
+{
+  "semi": false,
+  "printWidth": 110,
+  "trailingComma": "none",
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/out/**",
+    "**/coverage/**",
+    "**/node_modules/**"
+  ]
+}

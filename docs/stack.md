@@ -13,7 +13,7 @@ Factory uses one opinionated base stack on **Bun and Bun workspaces** (`apps/*`,
 
 | Need | Base library | Notes |
 | --- | --- | --- |
-| Framework & build | `react`, `react-dom`, `vite`, `@vitejs/plugin-react`, `babel-plugin-react-compiler` | Let React Compiler handle memoization (`factory/no-manual-memo` and `factory/no-unreasoned-state-sync` enforce this). |
+| Framework & build | `react`, `react-dom`, `vite`, `@vitejs/plugin-react`, `@rolldown/plugin-babel`, `@babel/core`, `babel-plugin-react-compiler` | Wire `reactCompilerPreset()` through `@rolldown/plugin-babel` in Vite 8 so React Compiler handles memoization (`factory/no-manual-memo` and `factory/no-unreasoned-state-sync` enforce this). |
 | Styling & primitives | `tailwindcss` v4 (`@tailwindcss/vite`), `@base-ui/react`, `lucide-react` | Accessible primitives first; no native `title` tooltips (`factory/no-native-title-tooltip`). |
 | Routing & client data | `@tanstack/react-router`, `@tanstack/react-db` (`@tanstack/db`, `@tanstack/query-db-collection`), `@tanstack/react-query` | Default to TanStack Router + TanStack DB for normalized collections, live queries, local drafts/prefs and instant optimistic mutations so the UI avoids loading indicators. Use TanStack Query where collection modeling does not fit (one-off RPCs, unnormalized search, server-paginated reports). |
 | Local UI state | React state + TanStack Router search params | Keep filters/tabs/drawers in typed Router search params and ephemeral state in plain React state (memoized by React Compiler) or `useSyncExternalStore`. No Zustand or extra client state store; derive in render instead of synchronizing with `useEffect`. |

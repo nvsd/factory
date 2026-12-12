@@ -1,0 +1,71 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "module": "Preserve",
+    "target": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "types": [
+      "bun"
+    ],
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnosticSeverity": {
+          "floatingEffect": "error"
+        },
+        "allowedUnstableApis": [
+          "effect/rpc",
+          "effect/http",
+          "effect/http-api",
+          "effect/observability",
+          "@effect/opentelemetry",
+          "@effect/sql-pg"
+        ],
+        "overrides": [
+          {
+            "include": [
+              "**/*.test.ts",
+              "**/*.test.tsx"
+            ],
+            "options": {
+              "allowedUnstableApis": [
+                "@effect/vitest",
+                "effect/rpc",
+                "effect/http",
+                "effect/http-api",
+                "effect/observability",
+                "@effect/opentelemetry",
+                "@effect/sql-pg",
+                "effect/testing/TestConsole",
+                "effect/testing/TestClock"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "include": [
+    "packages/**/*.ts",
+    "packages/**/*.tsx",
+    "apps/**/*.ts",
+    "apps/**/*.tsx",
+    "infra/**/*.ts",
+    "eval/**/*.ts"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/dist",
+    "**/out",
+    "**/coverage"
+  ]
+}

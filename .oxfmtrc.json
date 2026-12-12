@@ -3,7 +3,7 @@
   "printWidth": 110,
   "trailingComma": "none",
   "ignorePatterns": [
-    "examples/shared-state/**",
+    "examples/**",
     "dist/**",
     "coverage/**"
   ]

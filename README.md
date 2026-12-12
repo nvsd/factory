@@ -41,7 +41,7 @@ bun run start --name "Field Notes"
 
 - [Agent instructions](AGENTS.md) (`CLAUDE.md` points here) and [principles](PRINCIPLES.md)
 - [Product and milestones](docs/product.md), [design](docs/design.md) and [economics](docs/business.md)
-- [Base stack](docs/stack.md), [engineering](docs/engineering.md), [testing](docs/testing.md) and [upstream attributions](UPSTREAM.md)
+- [Base stack](docs/stack.md), [engineering](docs/engineering.md), [testing](docs/testing.md), [evaluation](docs/evaluation.md) and [upstream attributions](UPSTREAM.md)
 
 ## Check your work
 
@@ -53,6 +53,6 @@ bun run start --name "Field Notes"
 - Use `bun run lint:types` for [Oxlint, Effect and custom rules](.oxlintrc.json). Run `bun run lint:patterns` for `ast-grep` structural checks and `bun run test:rules` for rule fixtures.
 - Run `bun run format` to format TypeScript source. Run `bun run typecheck`, `bun run lint` or `bun run format:check` individually to investigate a failure.
 
-The [shared-state example](examples/shared-state/GUIDE.md) has an independent install and checks. Root checks skip it; CI verifies it separately.
+The [golden example (`examples/field-notes`)](examples/field-notes/GUIDE.md) exercises the whole base stack end to end and runs a 4-layer automated evaluation (`bun run evaluate` in `examples/field-notes`, including 8 isolated mutation probes, instant-UX latency checks, bundle budgets, and catalog-drift checks). The [shared-state example](examples/shared-state/GUIDE.md) remains as a focused concurrency fixture. Both have independent installs and are verified by CI.
 
-Use the [optional comparison exercise](docs/experiments.md) when changing agent guidance.
+See [docs/evaluation.md](docs/evaluation.md) for testing stack/rule changes against the golden example, and use the [optional comparison exercise](docs/experiments.md) when changing agent guidance.

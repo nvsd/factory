@@ -1,0 +1,32 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    "apps/web": {
+      "entry": [
+        "src/main.tsx",
+        "src/db/benchmark.ts"
+      ]
+    },
+    "apps/server": {
+      "entry": [
+        "src/worker.ts"
+      ]
+    },
+    "apps/desktop": {
+      "entry": [
+        "src/renderer/main.ts"
+      ]
+    },
+    "infra/cloud": {
+      "entry": [
+        "alchemy.run.ts"
+      ]
+    }
+  },
+  "ignoreDependencies": [
+    "@effect/language-service",
+    "@effect/platform-node",
+    "oxlint",
+    "oxlint-tsgolint"
+  ]
+}

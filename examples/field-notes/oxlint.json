@@ -1,0 +1,36 @@
+{
+  "extends": [
+    "../../.oxlintrc.json"
+  ],
+  "jsPlugins": [
+    "../../packages/oxlint-plugin/index.ts"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/*.{test,spec}.{ts,tsx}",
+        "eval/**"
+      ],
+      "rules": {
+        "factory/prefer-effect-fn": "off",
+        "effecttsgo/effect-fn-opportunity": "off",
+        "effecttsgo/node-builtin-import": "off",
+        "effecttsgo/strict-effect-provide": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/desktop/**"
+      ],
+      "rules": {
+        "effecttsgo/node-builtin-import": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/out/**",
+    "**/coverage/**",
+    "**/node_modules/**"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@field-notes/desktop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "electron-vite build"
+  },
+  "dependencies": {
+    "@field-notes/contracts": "workspace:*",
+    "@field-notes/observability": "workspace:*",
+    "@napi-rs/keyring": "catalog:",
+    "effect": "catalog:",
+    "electron-store": "catalog:"
+  },
+  "devDependencies": {
+    "electron": "catalog:",
+    "electron-vite": "catalog:",
+    "vite": "catalog:"
+  }
+}

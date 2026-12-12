@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 2,
+  "expectedChecks": [
+    "typecheck",
+    "lint:types",
+    "lint:patterns",
+    "format:check",
+    "knip",
+    "test",
+    "build:web",
+    "build:desktop"
+  ],
+  "expectedMutationProbes": [
+    "floating-effect",
+    "unreasoned-state-sync",
+    "real-time-wait-in-tests",
+    "double-assertion",
+    "auth-bypass",
+    "conflict-bypass",
+    "pii-leak",
+    "desktop-ipc-origin-bypass"
+  ],
+  "bundle": {
+    "webJsGzipBytes": 624180,
+    "webCssGzipBytes": 2899,
+    "webTotalGzipBytes": 627079,
+    "desktopMainBytes": 2586
+  },
+  "maxWebGzipGrowthRatio": 1.15,
+  "maxOptimisticP95Ms": 5
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@field-notes/server",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "@effect/sql-pg": "catalog:",
+    "@electric-sql/pglite": "catalog:",
+    "@field-notes/contracts": "workspace:*",
+    "@field-notes/observability": "workspace:*",
+    "@sentry/cloudflare": "catalog:",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:"
+  }
+}

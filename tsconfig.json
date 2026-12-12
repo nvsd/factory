@@ -42,7 +42,7 @@
     "**/*.tsx"
   ],
   "exclude": [
-    "examples/shared-state",
+    "examples",
     "node_modules",
     "dist",
     "coverage"
