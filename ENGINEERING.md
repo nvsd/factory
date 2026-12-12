@@ -22,12 +22,12 @@ See [the executable example](example/GUIDE.md). For a simple local program a sin
 
 ## Effect when it removes work
 
-Use plain functions for pure logic. Decode unknown input with Schema. Use Effect.gen for orchestration, Effect.fn for named operations, tagged errors for expected failures and scoped resources for cancellation. Introduce services at real substitution boundaries. Provide dependencies once at the runtime edge. Check installed docs for your major version.
+Use plain functions for pure logic. Validate and normalize unknown input once at the boundary with Schema—accepting harmless real-world formatting like trimmed whitespace, BOMs and common date or code formats—and pass clean typed values inward. Use Effect.gen for orchestration, Effect.fn for named operations, tagged errors for expected failures and scoped resources for cancellation. Introduce services at real substitution boundaries. Provide dependencies once at the runtime edge. Check installed docs for your major version.
 
 ## Proof beside the owner
 
-A feature GUIDE.md needs the visible outcome, invariant, counterexample and command to reproduce it. A change to a public contract needs an old-client test. A change to persistent data needs a restore check. A new dependency needs an explanation of the work it removes.
+Keep each feature GUIDE.md lean: record the visible outcome, non-obvious invariants, counterexample and command to reproduce it rather than field lists or feature catalogs that drift. A change to a public contract needs an old-client test. A change to persistent data needs a restore check. A new dependency needs an explanation of the work it removes.
 
-For TypeScript products, add typechecking, lint, formatting and a production build to verification. For shared UI, add a two-client Playwright walk. Keep production deploys and paid calls separate. Never mount production secrets in untrusted code or assume a client-side check authorizes access.
+Keep checks proportional to risk: stay strict on money, privacy, persistence and runtime boundaries while keeping the local inner loop fast (`bun run check` and `bun run verify`), leaving heavier suites like `mutate` and `bench` to `bun run verify:deep` and CI. For TypeScript products, add typechecking, lint, formatting and a production build to verification. For shared UI, add a two-client Playwright walk. Keep production deploys and paid calls separate. Never mount production secrets in untrusted code or assume a client-side check authorizes access.
 
 Use the [verification gates](VERIFICATION.md) to keep the checks reproducible. Each new runtime boundary needs a failing import example. Each additional storage owner needs its own restart and restore tests.

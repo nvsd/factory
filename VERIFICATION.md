@@ -1,6 +1,15 @@
 # Verification from first edit to release
 
-Every claim needs an owner, repeatable evidence and a result that would disprove it.
+A feature is complete only when the user can accomplish their intended outcome under realistic conditions, including unfamiliar inputs and recoverable failures. Every test, metric, trace and demonstration is subordinate to that outcome. Every claim needs an owner, repeatable evidence and a result that would disprove it.
+
+## What to test (Keep bar)
+
+Proof of a fix is not automatically a permanent test. Commit a permanent test only when both hold:
+
+1. It catches a realistic regression that types, schemas, lint and existing tests miss.
+2. Normal users would hit it, or it guards a high-consequence invariant (security, privacy, permissions, money or data integrity, migrations, idempotency, conflict recovery).
+
+Extend an existing test at the lowest failing layer before adding a new file. Leave out compliance ceremony—feature-ID grep gates, mock-call mirrors and redundant checks—and exercise unfamiliar real-world inputs and recoverable failures instead of only canonical happy paths.
 
 ## Daily checks
 
@@ -8,17 +17,17 @@ Install with `bun install --frozen-lockfile`. Install Chromium once with
 `bun run playwright install chromium --only-shell`. On Linux add `--with-deps`.
 After setup the default checks use local fixtures without credentials, deployments or provider charges.
 
-| Command | Failure that stops the check |
-| --- | --- |
-| `bun test` | Broken planner, contract, reference model, process recovery, competing writers or evidence validator |
-| `bun run architecture` | Extra lockfile, prohibited direct import, server environment access or deploy command in the default script chain |
-| `bun run mutate` | A seeded defect survives, the baseline fails or a mutation no longer matches |
-| `bun run bench` | Wrong write/replay result or local p95 above 10 ms for 1,000 pairs |
-| `bun run verify` | Any of the above, a missing document link or an incomplete profile |
-| `bun run walk` | Two Chromium contexts fail to converge across a stalled and dropped response |
-| `bun run verify:release report.json` | Local checks, walk or candidate evidence fail |
+| Command | Tier | Failure that stops the check |
+| --- | --- | --- |
+| `bun run check` | Inner loop | Architecture boundary violation, extra lockfile, or broken planner, contract, reference model, process recovery, competing writers or evidence validator |
+| `bun run verify` | Pre-push | Anything in `check`, a missing document link or an incomplete profile |
+| `bun run verify:deep` | CI / deep | Anything in `verify`, a surviving seeded mutation or local p95 above 10 ms for 1,000 write/replay pairs |
+| `bun run walk` | Interaction / CI | Two Chromium contexts fail to converge across a stalled and dropped response |
+| `bun run verify:release report.json` | Release | `verify:deep`, `walk` or candidate evidence fail |
 
-The Verify workflow runs verify and walk on pushes and pull requests. Weekly and manual runs also explore 5,000 sequences with a changing seed. Select **verify** as a required status check in each project's branch rules. The separate release workflow checks a supplied report against the selected commit. Make the publication job depend on **evidence** when adding a deployment. Neither workflow publishes.
+Individual sub-checks (`bun test`, `bun run architecture`, `bun run mutate`, `bun run bench`) also run standalone when narrowing a failure.
+
+The Verify workflow runs `verify:deep` and `walk` on pushes and pull requests. Weekly and manual runs also explore 5,000 sequences with a changing seed. Select **verify** as a required status check in each project's branch rules. The separate release workflow checks a supplied report against the selected commit. Make the publication job depend on **evidence** when adding a deployment. Neither workflow publishes.
 
 ### Reproduce a failure
 

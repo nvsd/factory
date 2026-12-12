@@ -19,7 +19,7 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun run verify
+      - run: bun run verify:deep
       - name: Explore more schedules
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: FC_SEED=$((GITHUB_RUN_NUMBER + 1729)) FC_RUNS=5000 bun test example/model.test.js
