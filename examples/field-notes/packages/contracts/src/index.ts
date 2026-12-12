@@ -45,6 +45,15 @@ export const ArchiveNoteInput = Schema.Struct({
 })
 export type ArchiveNoteInput = typeof ArchiveNoteInput.Type
 
+export const PatchNoteInput = Schema.Struct({
+  operationId: Schema.NonEmptyString,
+  expectedRevision: Schema.Finite.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
+  title: Schema.NonEmptyString,
+  bodyHtml: Schema.String,
+  archived: Schema.Boolean
+})
+export type PatchNoteInput = typeof PatchNoteInput.Type
+
 export const ReorderNotesInput = Schema.Struct({
   operationId: Schema.NonEmptyString,
   orderedIds: Schema.Array(NoteId)
@@ -161,6 +170,14 @@ const NotesHttpGroup = HttpApiGroup.make("notes")
     })
   )
   .add(
+    HttpApiEndpoint.patch("patch", "/api/notes/:id", {
+      params: { id: NoteId },
+      payload: PatchNoteInput,
+      success: Note,
+      error: NotesError
+    })
+  )
+  .add(
     HttpApiEndpoint.post("search", "/api/notes/search", {
       payload: SearchNotesInput,
       success: SearchNotesResult,
@@ -203,6 +220,10 @@ export const DesktopIpcResponse = Schema.Union([
 ])
 export type DesktopIpcResponse = typeof DesktopIpcResponse.Type
 
+export const decodeNote = Schema.decodeUnknownSync(Note)
+export const decodeNoteList = Schema.decodeUnknownSync(Schema.Array(Note))
+export const decodeSearchNotesResult = Schema.decodeUnknownSync(SearchNotesResult)
+export const decodeHealthResponse = Schema.decodeUnknownSync(HealthResponse)
 export const decodeCreateNote = Schema.decodeUnknownEffect(CreateNoteInput)
 export const decodeUpdateNote = Schema.decodeUnknownEffect(UpdateNoteInput)
 export const decodeArchiveNote = Schema.decodeUnknownEffect(ArchiveNoteInput)

@@ -10,12 +10,7 @@
     "@alchemy.run/cloudflare": "catalog:",
     "@alchemy.run/drizzle": "catalog:",
     "@alchemy.run/planetscale": "catalog:",
-    "@distilled.cloud/cloudflare": "catalog:",
-    "@field-notes/server": "workspace:*",
     "alchemy": "catalog:",
     "effect": "catalog:"
-  },
-  "devDependencies": {
-    "@alchemy.run/test": "catalog:"
   }
 }

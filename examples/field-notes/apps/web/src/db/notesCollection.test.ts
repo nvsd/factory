@@ -1,6 +1,7 @@
-import type { Note } from "@field-notes/contracts"
+import { decodeNoteList, type Note } from "@field-notes/contracts"
 import { QueryClient } from "@tanstack/react-query"
 import { expect, it } from "vitest"
+import { validateNotesSearchParams } from "../App.tsx"
 import { createNotesCollection, type NotesTransport } from "./notesCollection.ts"
 
 function sampleNote(overrides: Partial<Note> = {}): Note {
@@ -76,4 +77,23 @@ it("TanStack DB applies optimistic insert/archive/restore instantly and rolls ba
   expect(collection.get("n-2")?.title).toBe("Will roll back")
   await expect(rejectedTx.when("settled")).rejects.toThrow("Simulated server conflict")
   expect(collection.get("n-2")?.title).toBe("South gate")
+})
+
+it("validates Router search params and rejects malformed note lists at the schema boundary", () => {
+  expect(validateNotesSearchParams({})).toEqual({
+    filter: "active",
+    noteId: undefined,
+    q: undefined
+  })
+  expect(validateNotesSearchParams({ filter: "archived", noteId: "  n-1  ", q: "fence" })).toEqual({
+    filter: "archived",
+    noteId: "n-1",
+    q: "fence"
+  })
+  expect(validateNotesSearchParams({ filter: "unknown", noteId: "   ", q: "   " })).toEqual({
+    filter: "active",
+    noteId: undefined,
+    q: undefined
+  })
+  expect(() => decodeNoteList([{ id: "n-1", title: 123 }])).toThrow()
 })

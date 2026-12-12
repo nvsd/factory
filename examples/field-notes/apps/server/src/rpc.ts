@@ -1,5 +1,7 @@
 import { FieldNotesApi, NotesRpcs, UnauthorizedError } from "@field-notes/contracts"
 import { Context, Effect, Layer } from "effect"
+import * as HttpRouter from "effect/http/HttpRouter"
+import * as HttpServer from "effect/http/HttpServer"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
 import { NotesStore } from "./notes.ts"
 
@@ -71,6 +73,26 @@ const NotesHttpGroupLive = HttpApiBuilder.group(FieldNotesApi, "notes", (handler
         return yield* store.create(userId, payload)
       })
     )
+    .handle("patch", ({ params, payload }) =>
+      Effect.gen(function* () {
+        const store = yield* NotesStore
+        const userId = yield* requireActor
+        const updated = yield* store.update(userId, {
+          id: params.id,
+          operationId: `${payload.operationId}:edit`,
+          expectedRevision: payload.expectedRevision,
+          title: payload.title,
+          bodyHtml: payload.bodyHtml
+        })
+        if (updated.archived === payload.archived) return updated
+        return yield* store.setArchived(userId, {
+          id: params.id,
+          operationId: `${payload.operationId}:archive`,
+          expectedRevision: updated.revision,
+          archived: payload.archived
+        })
+      })
+    )
     .handle("search", ({ payload }) =>
       Effect.gen(function* () {
         const store = yield* NotesStore
@@ -83,3 +105,14 @@ const NotesHttpGroupLive = HttpApiBuilder.group(FieldNotesApi, "notes", (handler
 export const FieldNotesApiLive = HttpApiBuilder.layer(FieldNotesApi).pipe(
   Layer.provide(Layer.mergeAll(HealthGroupLive, NotesHttpGroupLive))
 )
+
+export function makeFieldNotesWebHandler(
+  storeLayer: Layer.Layer<NotesStore>,
+  actorLayer: Layer.Layer<CurrentActor>
+) {
+  const appLayer = FieldNotesApiLive.pipe(
+    Layer.provide(HttpServer.layerServices),
+    Layer.provideMerge(Layer.mergeAll(storeLayer, actorLayer))
+  )
+  return HttpRouter.toWebHandler(appLayer, { disableLogger: true })
+}

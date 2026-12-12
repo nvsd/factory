@@ -7,6 +7,18 @@ export default defineConfig({
   plugins: [tailwindcss(), react(), babel({ presets: [reactCompilerPreset()] })],
   build: {
     outDir: "dist",
-    sourcemap: true
+    sourcemap: true,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "editor", test: /node_modules[\\/]@tiptap|prosemirror/u },
+            { name: "telemetry", test: /node_modules[\\/](?:@sentry|posthog-js)/u },
+            { name: "tanstack", test: /node_modules[\\/]@tanstack/u },
+            { name: "effect-ui", test: /node_modules[\\/](?:effect|@base-ui|lucide-react)/u }
+          ]
+        }
+      }
+    }
   }
 })

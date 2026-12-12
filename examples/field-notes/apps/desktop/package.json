@@ -10,8 +10,7 @@
     "@field-notes/observability": "workspace:*",
     "@napi-rs/keyring": "catalog:",
     "effect": "catalog:",
-    "electron-store": "catalog:",
-    "electron-updater": "catalog:"
+    "electron-store": "catalog:"
   },
   "devDependencies": {
     "electron": "catalog:",

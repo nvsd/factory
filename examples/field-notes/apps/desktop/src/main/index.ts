@@ -12,11 +12,10 @@ const prefs = new Store<{ theme: DesktopTheme }>({
 const storeAdapter: DesktopPrefsStore = {
   getTheme: () => prefs.get("theme"),
   setTheme: (theme) => prefs.set("theme", theme),
-  saveToken: (account, token) => {
+  saveToken: async (account, token) => {
     // Load native keyring lazily off the main startup path so missing OS keyrings cannot crash boot.
-    void import("@napi-rs/keyring").then(({ Entry }) => {
-      new Entry("field-notes", account).setPassword(token)
-    })
+    const { Entry } = await import("@napi-rs/keyring")
+    new Entry("field-notes", account).setPassword(token)
   }
 }
 
@@ -33,7 +32,7 @@ void app.whenReady().then(() => {
     width: 1200,
     height: 800,
     webPreferences: {
-      preload: join(import.meta.dirname, "../preload/index.js"),
+      preload: join(import.meta.dirname, "../preload/index.mjs"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true

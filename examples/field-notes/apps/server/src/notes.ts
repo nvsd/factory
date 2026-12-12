@@ -218,6 +218,21 @@ export const makeNotesStore = (db: PgliteDatabase): NotesStoreApi => {
   })
 
   const reorder = Effect.fn("NotesStore.reorder")(function* (ownerId: string, input: ReorderNotesInput) {
+    const digest = payloadDigest(["reorder", ...input.orderedIds])
+    const existingReceipt = yield* runDb(async () => {
+      const rows = await db
+        .select()
+        .from(noteReceipts)
+        .where(and(eq(noteReceipts.ownerId, ownerId), eq(noteReceipts.operationId, input.operationId)))
+      return rows[0]
+    })
+    if (existingReceipt) {
+      if (existingReceipt.payloadHash !== digest) {
+        return yield* new InvalidNoteError({ message: "Operation ID reused for different payload." })
+      }
+      return yield* list(ownerId)
+    }
+
     const nowIso = new Date(yield* Clock.currentTimeMillis).toISOString()
     yield* runDb(() =>
       db.transaction(async (tx) => {
@@ -227,6 +242,12 @@ export const makeNotesStore = (db: PgliteDatabase): NotesStoreApi => {
             .set({ position: index, updatedAt: nowIso })
             .where(and(eq(notes.id, noteId), eq(notes.ownerId, ownerId)))
         }
+        await tx.insert(noteReceipts).values({
+          ownerId,
+          operationId: input.operationId,
+          noteId: input.orderedIds[0] ?? "reorder",
+          payloadHash: digest
+        })
       })
     )
     return yield* list(ownerId)

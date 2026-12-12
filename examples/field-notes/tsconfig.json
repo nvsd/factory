@@ -24,9 +24,11 @@
         },
         "allowedUnstableApis": [
           "effect/rpc",
+          "effect/http",
           "effect/http-api",
           "effect/observability",
-          "@effect/opentelemetry"
+          "@effect/opentelemetry",
+          "@effect/sql-pg"
         ],
         "overrides": [
           {
@@ -38,9 +40,11 @@
               "allowedUnstableApis": [
                 "@effect/vitest",
                 "effect/rpc",
+                "effect/http",
                 "effect/http-api",
                 "effect/observability",
                 "@effect/opentelemetry",
+                "@effect/sql-pg",
                 "effect/testing/TestConsole",
                 "effect/testing/TestClock"
               ]

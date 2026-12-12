@@ -18,36 +18,36 @@ Layers 1–4 run automatically on every push and pull request in `.github/workfl
 
 Verifies that Factory's catalog, lockfile, type system, lint rules, and bundlers agree:
 
-- **Catalog drift** — every version in `examples/field-notes/package.json` `workspaces.catalog` and `overrides` matches root `package.json`. Zero drift allowed.
+- **Catalog drift (bidirectional)** — every entry in root `package.json` `workspaces.catalog` and `overrides` matches `examples/field-notes/package.json` in both directions. Zero drift allowed.
 - **Lockfile deduplication** — `examples/field-notes/bun.lock` resolves at most one version of watched runtime-identity packages (`effect`, `drizzle-orm`).
 - **Type safety** — `effect-tsgo tsc --noEmit` passes with zero errors and zero warnings across all 6 workspace packages and `eval/`.
-- **Lint & formatting** — root `.oxlintrc.json` (297 rules including `packages/oxlint-plugin`), `sgconfig.yml` (`ast-grep`), and `oxfmt --check` pass with zero warnings.
-- **Production builds** — Vite 8 (with `@rolldown/plugin-babel` React Compiler and Tailwind v4) builds `apps/web`, and `electron-vite` builds `apps/desktop` main, preload, and renderer targets.
+- **Lint, dead code & formatting** — root `.oxlintrc.json` (297 rules including `packages/oxlint-plugin`), `sgconfig.yml` (`ast-grep`), `knip` (unused files/deps), and `oxfmt --check` pass with zero warnings.
+- **Production builds** — Vite 8 (with `@rolldown/plugin-babel` React Compiler, Tailwind v4, and code-splitting groups) builds `apps/web`, and `electron-vite` builds `apps/desktop` main, preload (`.mjs`), and renderer targets.
 
 ### Layer 2: Cross-stack integration & invariants
 
 Runs Vitest (`@effect/vitest`) across real local boundaries without mocks where real engines exist locally:
 
-- **Auth + Postgres + RPC** — `apps/server/src/server.test.ts` boots PGlite with Drizzle Postgres schema, signs up two real Better Auth users, enforces unauthorized rejection, verifies tenant isolation over `effect/rpc` (`RpcTest`), tests idempotent operation replay, optimistic revision conflicts, and reverse states (archive → restore), and runs a `fast-check` property test asserting monotonic revisions under arbitrary duplicate/edit/archive sequences.
-- **Local-first optimistic UX & rollback** — `apps/web/src/db/notesCollection.test.ts` exercises TanStack DB `createCollection` + `queryCollectionOptions`, proving optimistic insert/archive/restore appear synchronously before persistence settles and roll back cleanly on server rejection.
-- **Desktop IPC boundary** — `apps/desktop/src/main/ipc.test.ts` verifies untrusted sender origins and malformed Effect Schema payloads are rejected before mutating desktop preferences or keychain tokens.
+- **Auth + Postgres + RPC + HTTP + Worker** — `apps/server/src/server.test.ts` boots PGlite with Drizzle Postgres schema, signs up real Better Auth users, asserts exact tagged error `_tag` values (`UnauthorizedError`, `NoteNotFoundError`, `NoteConflictError`, `InvalidNoteError`), verifies tenant isolation and idempotent replay (including `reorder`) over `effect/rpc` (`RpcTest`), exercises `FieldNotesApiLive` (`GET/POST/PATCH /api/notes*`) and `workerHandler.fetch`, and runs a shrinking `fast-check` `fc.assert(fc.asyncProperty(...))` sequence test.
+- **Local-first optimistic UX, rollback & search params** — `apps/web/src/db/notesCollection.test.ts` exercises TanStack DB `createCollection` + `queryCollectionOptions` (optimistic insert/archive/restore + server-rejection rollback), Router search param normalization, and Effect Schema decoding at the HTTP boundary.
+- **Desktop IPC boundary** — `apps/desktop/src/main/ipc.test.ts` verifies untrusted sender origins, malformed Effect Schema payloads, and OS keyring failures are surfaced honestly instead of mutating state or falsely reporting success.
 - **Cloud IaC topology** — `infra/cloud/alchemy.test.ts` validates the Effect-native Alchemy v2 stack (`Cloudflare.state()`, `RemovalPolicy.retain()`, and `prod` vs preview branch stage logic).
 - **Observability privacy** — `packages/observability/src/index.test.ts` verifies recursive redaction of secrets and inline email addresses before Sentry/PostHog export.
 
 ### Layer 3: Negative / mutation probes (guardrail efficacy)
 
-`examples/field-notes/eval/mutations.ts` copies the golden example into isolated temporary sandboxes (leaving the working tree untouched), injects 8 realistic defects, and asserts that the expected Factory gate fails (`killed === 8/8`):
+`examples/field-notes/eval/mutations.ts` copies the golden example into isolated temporary sandboxes (leaving the working tree untouched), injects 8 realistic defects, and asserts that BOTH the exit code is non-zero AND the expected diagnostic pattern matches (`killed === 8/8`):
 
-| Probe ID | Injected defect | Expected gate |
+| Probe ID | Injected defect | Expected gate & pattern |
 | --- | --- | --- |
-| `floating-effect` | Discarded `Effect.succeed(...)` in `apps/server/src/notes.ts` | `typecheck` (`effect-tsgo`) |
-| `unreasoned-use-effect` | Bare `useEffect` without a `// useEffect:` rationale in `apps/web/src/App.tsx` | `lint:types` (`factory/no-unreasoned-use-effect`) |
-| `test-sleep` | `Bun.sleep(...)` inside `apps/desktop/src/main/ipc.test.ts` | `lint:types` (`factory/no-test-sleep`) |
-| `double-assertion` | `as unknown as string` cast in `apps/desktop/src/main/ipc.ts` | `lint:patterns` (`ast-grep`) |
-| `auth-bypass` | Removed actor guard in `apps/server/src/rpc.ts` | `test` (`server.test.ts`) |
-| `conflict-bypass` | Disabled revision conflict check in `apps/server/src/notes.ts` | `test` (`server.test.ts`) |
-| `pii-leak` | Disabled sensitive key scrubbing in `packages/observability/src/index.ts` | `test` (`index.test.ts`) |
-| `desktop-ipc-origin-bypass` | Always-true sender origin check in `apps/desktop/src/main/ipc.ts` | `test` (`ipc.test.ts`) |
+| `floating-effect` | Discarded `Effect.succeed(...)` in `apps/server/src/notes.ts` | `typecheck` (`effect(floatingEffect)`) |
+| `unreasoned-state-sync` | Bare `useEffect` without a rationale comment in `apps/web/src/App.tsx` | `lint:types` (`factory(no-unreasoned-state-sync)`) |
+| `real-time-wait-in-tests` | `Bun.sleep(...)` inside `apps/desktop/src/main/ipc.test.ts` | `lint:types` (`factory(no-real-time-wait-in-tests)`) |
+| `double-assertion` | `as unknown as string` cast in `apps/desktop/src/main/ipc.ts` | `lint:patterns` (`no-double-assertion`) |
+| `auth-bypass` | Removed actor guard in `apps/server/src/rpc.ts` | `test` (`UnauthorizedError`) |
+| `conflict-bypass` | Disabled revision conflict check in `apps/server/src/notes.ts` | `test` (`NoteConflictError`) |
+| `pii-leak` | Disabled sensitive key scrubbing in `packages/observability/src/index.ts` | `test` (`[redacted]`) |
+| `desktop-ipc-origin-bypass` | Always-true sender origin check in `apps/desktop/src/main/ipc.ts` | `test` (`Untrusted IPC sender origin`) |
 
 If a probe survives, a Factory rule, config, or test stopped protecting what it claims to protect.
 

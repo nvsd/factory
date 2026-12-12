@@ -1,4 +1,9 @@
-import type { Note, SearchNotesResult } from "@field-notes/contracts"
+import {
+  decodeNoteList,
+  decodeSearchNotesResult,
+  type Note,
+  type SearchNotesResult
+} from "@field-notes/contracts"
 import { queryCollectionOptions } from "@tanstack/query-db-collection"
 import { createCollection } from "@tanstack/react-db"
 import type { QueryClient } from "@tanstack/react-query"
@@ -15,7 +20,7 @@ export function createHttpNotesTransport(baseUrl = ""): NotesTransport {
     async list() {
       const response = await fetch(`${baseUrl}/api/notes`, { credentials: "include" })
       if (!response.ok) throw new Error(`Failed to load notes (${response.status})`)
-      return (await response.json()) as Array<Note>
+      return [...decodeNoteList(await response.json())]
     },
     async create(note) {
       const response = await fetch(`${baseUrl}/api/notes`, {
@@ -37,7 +42,6 @@ export function createHttpNotesTransport(baseUrl = ""): NotesTransport {
         credentials: "include",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          id: note.id,
           operationId: crypto.randomUUID(),
           expectedRevision: note.revision,
           title: note.title,
@@ -55,7 +59,7 @@ export function createHttpNotesTransport(baseUrl = ""): NotesTransport {
         body: JSON.stringify({ query, includeArchived })
       })
       if (!response.ok) throw new Error(`Search failed (${response.status})`)
-      return (await response.json()) as SearchNotesResult
+      return decodeSearchNotesResult(await response.json())
     }
   }
 }

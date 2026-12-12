@@ -22,7 +22,6 @@
     "@tiptap/react": "catalog:",
     "@tiptap/starter-kit": "catalog:",
     "better-auth": "catalog:",
-    "effect": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

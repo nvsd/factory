@@ -20,8 +20,8 @@ Run inside `examples/field-notes`:
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
-bun run check       # typecheck, Oxlint (297 rules), ast-grep, Oxfmt, Vitest, web + desktop builds
-bun run evaluate    # full 4-layer automated evaluation + 8 mutation probes + baseline comparison
+bun run check       # typecheck, Oxlint (297 rules), ast-grep, Oxfmt, Knip, Vitest, web + desktop builds
+bun run evaluate    # full 4-layer automated evaluation + 8 pattern-verified mutation probes + baseline comparison
 ```
 
 Useful flags for `bun run evaluate`:

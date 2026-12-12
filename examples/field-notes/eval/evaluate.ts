@@ -5,8 +5,11 @@ import { runMutationProbes } from "./mutations.ts"
 import {
   type BundleMetrics,
   type CheckResult,
+  decodeBaseline,
   decodeScorecard,
+  encodeBaseline,
   encodeScorecard,
+  type EvaluationBaseline,
   type EvaluationScorecard,
   LatencyMetrics
 } from "./scorecard.schema.ts"
@@ -15,7 +18,8 @@ const EXAMPLE_ROOT = resolve(import.meta.dir, "..")
 const REPO_ROOT = resolve(EXAMPLE_ROOT, "../..")
 const BASELINE_PATH = resolve(import.meta.dir, "baseline.json")
 
-const BUNDLE_GROWTH_TOLERANCE = 1.15
+const DEFAULT_MAX_BUNDLE_GROWTH_RATIO = 1.15
+const DEFAULT_MAX_OPTIMISTIC_P95_MS = 5
 const decodeLatency = Schema.decodeUnknownSync(LatencyMetrics)
 
 interface PackageJsonShape {
@@ -49,18 +53,28 @@ function checkCatalogDrift(): ReadonlyArray<string> {
   const exampleCatalog = examplePkg.workspaces?.catalog ?? {}
 
   const drifts: Array<string> = []
-  for (const [pkg, version] of Object.entries(exampleCatalog)) {
+  const allPackages = new Set([...Object.keys(rootCatalog), ...Object.keys(exampleCatalog)])
+  for (const pkg of [...allPackages].sort()) {
     const rootVersion = rootCatalog[pkg]
+    const exampleVersion = exampleCatalog[pkg]
     if (!rootVersion) {
-      drifts.push(`${pkg}: present in golden example (${version}) but missing from root catalog`)
-    } else if (rootVersion !== version) {
-      drifts.push(`${pkg}: golden example has ${version}, root catalog has ${rootVersion}`)
+      drifts.push(`${pkg}: present in golden example (${exampleVersion}) but missing from root catalog`)
+    } else if (!exampleVersion) {
+      drifts.push(`${pkg}: present in root catalog (${rootVersion}) but missing from golden example catalog`)
+    } else if (rootVersion !== exampleVersion) {
+      drifts.push(`${pkg}: golden example has ${exampleVersion}, root catalog has ${rootVersion}`)
     }
   }
-  for (const [pkg, value] of Object.entries(rootPkg.overrides ?? {})) {
-    if (examplePkg.overrides?.[pkg] !== value) {
+  const allOverrides = new Set([
+    ...Object.keys(rootPkg.overrides ?? {}),
+    ...Object.keys(examplePkg.overrides ?? {})
+  ])
+  for (const pkg of [...allOverrides].sort()) {
+    const rootOverride = rootPkg.overrides?.[pkg]
+    const exampleOverride = examplePkg.overrides?.[pkg]
+    if (rootOverride !== exampleOverride) {
       drifts.push(
-        `override ${pkg}: golden example has ${examplePkg.overrides?.[pkg] ?? "missing"}, root has ${value}`
+        `override ${pkg}: golden example has ${exampleOverride ?? "missing"}, root has ${rootOverride ?? "missing"}`
       )
     }
   }
@@ -130,7 +144,8 @@ function measureOptimisticLatency(): LatencyMetrics {
 
 function evaluateAgainstBaseline(
   scorecard: EvaluationScorecard,
-  baseline: EvaluationScorecard | undefined
+  baseline: EvaluationBaseline | undefined,
+  skipMutations: boolean
 ): Array<string> {
   const failures: Array<string> = []
 
@@ -145,24 +160,43 @@ function evaluateAgainstBaseline(
   }
   for (const probe of scorecard.mutations.probes) {
     if (!probe.killed) {
-      failures.push(`Mutation survived: ${probe.id} (${probe.targetFile} -> ${probe.expectedGate})`)
+      failures.push(
+        `Mutation failed to trigger expected gate: ${probe.id} (expected /${probe.expectedPattern}/ in ${probe.expectedGate}; got "${probe.diagnosticSnippet}")`
+      )
     }
   }
-  if (scorecard.latency.optimisticInsertP95Ms > scorecard.latency.budgetP95Ms) {
+
+  const latencyBudget = baseline?.maxOptimisticP95Ms ?? scorecard.latency.budgetP95Ms
+  if (scorecard.latency.optimisticInsertP95Ms > latencyBudget) {
     failures.push(
-      `Optimistic insert p95 (${scorecard.latency.optimisticInsertP95Ms}ms) exceeded ${scorecard.latency.budgetP95Ms}ms budget`
+      `Optimistic insert p95 (${scorecard.latency.optimisticInsertP95Ms}ms) exceeded ${latencyBudget}ms budget`
     )
   }
-  if (scorecard.latency.optimisticUpdateP95Ms > scorecard.latency.budgetP95Ms) {
+  if (scorecard.latency.optimisticUpdateP95Ms > latencyBudget) {
     failures.push(
-      `Optimistic update p95 (${scorecard.latency.optimisticUpdateP95Ms}ms) exceeded ${scorecard.latency.budgetP95Ms}ms budget`
+      `Optimistic update p95 (${scorecard.latency.optimisticUpdateP95Ms}ms) exceeded ${latencyBudget}ms budget`
     )
   }
+
   if (baseline) {
-    const maxWebGzip = Math.ceil(baseline.bundle.webTotalGzipBytes * BUNDLE_GROWTH_TOLERANCE)
+    const checkNames = new Set(scorecard.checks.map((c) => c.name))
+    for (const expectedCheck of baseline.expectedChecks) {
+      if (!checkNames.has(expectedCheck)) {
+        failures.push(`Missing baseline check: ${expectedCheck}`)
+      }
+    }
+    if (!skipMutations) {
+      const probeIds = new Set(scorecard.mutations.probes.map((p) => p.id))
+      for (const expectedProbe of baseline.expectedMutationProbes) {
+        if (!probeIds.has(expectedProbe)) {
+          failures.push(`Missing baseline mutation probe: ${expectedProbe}`)
+        }
+      }
+    }
+    const maxWebGzip = Math.ceil(baseline.bundle.webTotalGzipBytes * baseline.maxWebGzipGrowthRatio)
     if (scorecard.bundle.webTotalGzipBytes > maxWebGzip) {
       failures.push(
-        `Web gzip bundle grew beyond 15% tolerance: ${scorecard.bundle.webTotalGzipBytes} B > ${maxWebGzip} B (baseline ${baseline.bundle.webTotalGzipBytes} B)`
+        `Web gzip bundle grew beyond tolerance: ${scorecard.bundle.webTotalGzipBytes} B > ${maxWebGzip} B (baseline ${baseline.bundle.webTotalGzipBytes} B)`
       )
     }
   }
@@ -181,6 +215,7 @@ const program = Effect.gen(function* () {
     runShellStep("lint:types", ["bun", "run", "lint:types"]),
     runShellStep("lint:patterns", ["bun", "run", "lint:patterns"]),
     runShellStep("format:check", ["bun", "run", "format:check"]),
+    runShellStep("knip", ["bun", "run", "knip"]),
     runShellStep("test", ["bun", "run", "test"]),
     runShellStep("build:web", ["bun", "run", "build:web"]),
     runShellStep("build:desktop", ["bun", "run", "build:desktop"])
@@ -193,7 +228,7 @@ const program = Effect.gen(function* () {
   const latency = yield* Effect.sync(() => measureOptimisticLatency())
 
   const scorecard = decodeScorecard({
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks,
     catalogDrift: [...catalogDrift],
     duplicatePackages: [...duplicatePackages],
@@ -207,14 +242,22 @@ const program = Effect.gen(function* () {
   })
 
   if (updateBaseline) {
-    writeFileSync(BASELINE_PATH, `${JSON.stringify(encodeScorecard(scorecard), null, 2)}\n`, "utf8")
+    const nextBaseline = decodeBaseline({
+      schemaVersion: 2,
+      expectedChecks: checks.map((c) => c.name),
+      expectedMutationProbes: probes.map((p) => p.id),
+      bundle,
+      maxWebGzipGrowthRatio: DEFAULT_MAX_BUNDLE_GROWTH_RATIO,
+      maxOptimisticP95Ms: DEFAULT_MAX_OPTIMISTIC_P95_MS
+    })
+    writeFileSync(BASELINE_PATH, `${JSON.stringify(encodeBaseline(nextBaseline), null, 2)}\n`, "utf8")
   }
 
   const baseline = existsSync(BASELINE_PATH)
-    ? decodeScorecard(JSON.parse(readFileSync(BASELINE_PATH, "utf8")))
+    ? decodeBaseline(JSON.parse(readFileSync(BASELINE_PATH, "utf8")))
     : undefined
 
-  const failures = evaluateAgainstBaseline(scorecard, updateBaseline ? undefined : baseline)
+  const failures = evaluateAgainstBaseline(scorecard, updateBaseline ? undefined : baseline, skipMutations)
 
   if (jsonOutput) {
     process.stdout.write(`${JSON.stringify({ scorecard: encodeScorecard(scorecard), failures }, null, 2)}\n`)
@@ -235,7 +278,7 @@ const program = Effect.gen(function* () {
     )
     if (!skipMutations) {
       process.stdout.write(
-        `  [${scorecard.mutations.killed === scorecard.mutations.total ? "PASS" : "FAIL"}] mutations      ${scorecard.mutations.killed}/${scorecard.mutations.total} killed\n`
+        `  [${scorecard.mutations.killed === scorecard.mutations.total ? "PASS" : "FAIL"}] mutations      ${scorecard.mutations.killed}/${scorecard.mutations.total} killed (pattern-verified)\n`
       )
       for (const probe of scorecard.mutations.probes) {
         process.stdout.write(

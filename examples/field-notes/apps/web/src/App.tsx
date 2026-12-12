@@ -251,14 +251,18 @@ const rootRoute = createRootRoute({
   component: () => <Outlet />
 })
 
+export function validateNotesSearchParams(raw: Record<string, unknown>): NotesSearchParams {
+  return {
+    filter: raw.filter === "archived" ? "archived" : "active",
+    noteId: typeof raw.noteId === "string" && raw.noteId.trim().length > 0 ? raw.noteId.trim() : undefined,
+    q: typeof raw.q === "string" && raw.q.trim().length > 0 ? raw.q : undefined
+  }
+}
+
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  validateSearch: (raw: Record<string, unknown>): NotesSearchParams => ({
-    filter: raw.filter === "archived" ? "archived" : "active",
-    noteId: typeof raw.noteId === "string" ? raw.noteId : undefined,
-    q: typeof raw.q === "string" ? raw.q : undefined
-  }),
+  validateSearch: validateNotesSearchParams,
   component: NotesWorkspace
 })
 
