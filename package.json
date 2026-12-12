@@ -6,6 +6,15 @@
     "start": "bun scripts/start.js",
     "profiles": "bun scripts/start.js --list",
     "test": "bun test",
-    "verify": "bun test && bun scripts/check.js"
+    "verify": "bun run architecture && bun test && bun scripts/check.js && bun run mutate && bun run bench",
+    "architecture": "bun verification/architecture.js",
+    "mutate": "bun verification/mutate.js",
+    "bench": "bun verification/bench.js",
+    "walk": "bun verification/walk.js",
+    "verify:release": "bun run verify && bun run walk && bun verification/release.js"
+  },
+  "devDependencies": {
+    "fast-check": "4.11.0",
+    "playwright": "1.66.0"
   }
 }

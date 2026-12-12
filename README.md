@@ -9,6 +9,7 @@ Start an idea with a user, a visible outcome and a way to prove it worked. Pick 
 To create the blank product brief manually, install [Bun](https://bun.sh) and run the following in a fresh copy of Factory.
 
 ```sh
+bun install --frozen-lockfile
 bun run start --name "Field Notes"
 bun run verify
 ```
@@ -36,4 +37,4 @@ bun run profiles --profile web,api,shared
 | What ships first? | [Roadmap](ROADMAP.md) |
 | How should an agent start and leave the work? | [Agent instructions](AGENTS.md) · [Handoff](HANDOFF.md) |
 
-Factory's checks cover the planner, document links and example. Extend verification with the product's own checks as you build.
+[Verification](VERIFICATION.md) covers the planner, architecture, generated schedules, recovery, mutations, performance and two browser clients. Run `bun install --frozen-lockfile` before the first check. Product releases require separate evidence.

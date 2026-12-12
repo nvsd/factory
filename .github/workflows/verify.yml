@@ -1,11 +1,16 @@
 name: Verify
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -13,4 +18,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+      - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run verify
+      - name: Explore more schedules
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: FC_SEED=$((GITHUB_RUN_NUMBER + 1729)) FC_RUNS=5000 bun test example/model.test.js
+      - run: bun run playwright install --with-deps chromium --only-shell
+      - run: bun run walk

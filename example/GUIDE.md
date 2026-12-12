@@ -12,4 +12,8 @@ Run `bun test example`. Read [the server function](store.js) and [the races](sto
 | reused | Stop retrying. An ID was reused for different content. |
 | invalid | Preserve editable text and explain the input constraint. |
 
-This teaching example has one resource, trusted actor IDs and process memory. Production needs authorization, bounded retention and a durable transaction containing the mutation and receipt. Keep one store per resource. A paid external side effect also needs durable dispatch and provider idempotency or reconciliation. A database transaction alone cannot guarantee exactly-once delivery to a provider.
+This teaching example has one resource, trusted actor IDs and an in-memory SQLite database by default. Production needs authorization and retention limits for the edit log. Keep one store per resource. A paid external side effect also needs durable dispatch and provider idempotency or reconciliation. A database transaction alone cannot guarantee exactly-once delivery to a provider.
+
+Pass a file to createStore to retain the edit log. A forced process exit used to lose both the accepted title and its receipt. Run `bun test example/recovery.test.js` to check recovery. The primary key sets the order and the unique actor and operation pair identifies a retry. The immediate transaction serializes writers.
+
+Run `bun run walk` for the [client fixture](client.html). The browser harness owns the trusted actor and deliberately drops the first acknowledgement after commit. Two independent contexts must agree on the second title after retry. The fixture skips authentication, real transport and page reload persistence.

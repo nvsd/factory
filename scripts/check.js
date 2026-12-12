@@ -8,7 +8,7 @@ for (const [key, entry] of Object.entries(catalog)) {
   compare(key, catalog)
 }
 const docs = ["SETUP.md","README.md","AGENTS.md","PRINCIPLES.md","STACK.md","PRODUCT.md","UX.md",
-  "ENGINEERING.md","BUSINESS.md","ROADMAP.md","HANDOFF.md","example/GUIDE.md"]
+  "ENGINEERING.md","BUSINESS.md","ROADMAP.md","HANDOFF.md","VERIFICATION.md","example/GUIDE.md"]
 for (const path of docs) {
   const body = await Bun.file(path).text()
   if (!body.trim()) throw Error("Empty document " + path)

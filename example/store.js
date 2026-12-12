@@ -1,7 +1,29 @@
-// One in-memory resource. A real server resolves the resource and actor from authorized context.
-export function createStore() {
-  const receipts = new Map()
-  let current = { title: "Untitled", revision: 0 }
+import { Database } from "bun:sqlite"
+
+// One file per resource. Each committed edit doubles as its durable receipt.
+export function createStore(file = ":memory:") {
+  const db = new Database(file)
+  db.exec(`PRAGMA busy_timeout = 3000;
+    CREATE TABLE IF NOT EXISTS edits (
+      revision INTEGER PRIMARY KEY, actor TEXT NOT NULL, id TEXT NOT NULL,
+      title TEXT NOT NULL, UNIQUE(actor, id)
+    )`)
+  const latest = db.query("SELECT revision, title FROM edits ORDER BY revision DESC LIMIT 1")
+  const receipt = db.query("SELECT revision, title FROM edits WHERE actor = ? AND id = ?")
+  const append = db.query("INSERT INTO edits VALUES (?, ?, ?, ?)")
+  const read = () => latest.get() ?? { title: "Untitled", revision: 0 }
+
+  const commit = db.transaction((actor, id, revision, title) => {
+    const current = read()
+    const prior = receipt.get(actor, id)
+    if (prior) {
+      if (prior.revision !== revision + 1 || prior.title !== title) return { kind: "reused" }
+      return { kind: "replayed", committed: prior.revision, current }
+    }
+    if (revision !== current.revision) return { kind: "conflict", current }
+    append.run(revision + 1, actor, id, title)
+    return { kind: "applied", current: read() }
+  })
 
   function rename(actor, input) {
     const { id, title, revision } = input ?? {}
@@ -11,18 +33,7 @@ export function createStore() {
         typeof title !== "string" || !title.trim() || title.trim().length > 100) {
       return { kind: "invalid" }
     }
-    const key = JSON.stringify([actor, id])
-    const value = title.trim()
-    const prior = receipts.get(key)
-    // A successful retry can arrive after another person's edit.
-    if (prior) {
-      if (prior.expected !== revision || prior.title !== value) return { kind: "reused" }
-      return { kind: "replayed", committed: prior.committed, current: { ...current } }
-    }
-    if (revision !== current.revision) return { kind: "conflict", current: { ...current } }
-    current = { title: value, revision: revision + 1 }
-    receipts.set(key, { title: value, expected: revision, committed: current.revision })
-    return { kind: "applied", current: { ...current } }
+    return commit.immediate(actor, id, revision, title.trim())
   }
-  return { read: () => ({ ...current }), rename }
+  return { read, rename, close: () => db.close() }
 }

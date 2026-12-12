@@ -1,0 +1,28 @@
+name: Check release evidence
+on:
+  workflow_dispatch:
+    inputs:
+      report:
+        description: "Sanitized release evidence JSON for the selected commit. No secrets or private data."
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run playwright install --with-deps chromium --only-shell
+      - name: Save supplied report
+        env:
+          REPORT: ${{ inputs.report }}
+        run: printf '%s' "$REPORT" > "$RUNNER_TEMP/report.json"
+      - run: bun run verify:release "$RUNNER_TEMP/report.json"

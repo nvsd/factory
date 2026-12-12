@@ -14,3 +14,5 @@ Update this file when pausing or transferring ownership. Keep it short enough to
 - **Next** — One concrete action, its owner and any necessary approval.
 
 For the next session, read AGENTS.md and PROJECT.md, inspect actual Git state and current tracker decisions, reproduce the last result and continue from the first missing proof.
+
+Use the [evidence format](VERIFICATION.md) for release decisions. Include the failing seed and minimized sequence for generated failures. Keep raw private evidence in its authorized system.

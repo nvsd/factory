@@ -26,3 +26,5 @@ Read the closest GUIDE.md in the new project before changing an area.
 Run `bun run verify` in Factory. Add product-specific checks as the app grows. For UI work exercise keyboard, narrow screens, reduced motion and failed requests. For shared state use independent clients and a lost acknowledgement. For AI separate fixture results from real inference. Keep default verification offline and non-billable.
 
 Leave a [handoff](HANDOFF.md) with exact commands, observed results, untested paths and next action. Never report a deployment, payment or completed job from optimistic state.
+
+Follow [Verification](VERIFICATION.md) for every milestone. Record the owner, counterexample, reproduction and evidence beside each change. Preserve minimized failures as named tests. Run `bun run walk` for interaction and synchronization changes. Before a product release, require `bun run verify:release` against the candidate commit and review the underlying evidence. Report missing proof explicitly.
