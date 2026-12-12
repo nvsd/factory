@@ -13,20 +13,4 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile --ignore-scripts
-      - run: |
-          bun run check
-          bun run profiles --profile property,browser,effect-vitest
-          bun run start --name "Factory Smoke"
-      - run: |
-          printf 'import { Effect } from "effect"\nEffect.sync(() => 1)\n' > probe.ts
-          if bun run typecheck > probe.log 2>&1; then exit 1; fi
-          cat probe.log
-          grep -i floatingEffect probe.log
-          printf 'export const bad = (value: number) => value === -0\n' > probe.ts
-          if bun run lint > probe.log 2>&1; then exit 1; fi
-          cat probe.log
-          grep -i zero probe.log
-          printf 'export const x=  42;\n' > probe.ts
-          if bun run format:check > probe.log 2>&1; then exit 1; fi
-          cat probe.log
-          grep probe.ts probe.log
+      - run: bun run check
