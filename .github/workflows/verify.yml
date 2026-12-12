@@ -11,14 +11,3 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
       - run: bun run check
-      - run: |
-          bun test
-          bun run start --name "Field Notes"
-          bun run profiles --profile web,api,shared
-          cd examples/shared-state
-          bun install --frozen-lockfile --ignore-scripts
-          bun test
-          bun run mutate
-          bun run bench
-          bun run playwright install --with-deps chromium --only-shell
-          bun run walk

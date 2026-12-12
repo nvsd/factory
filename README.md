@@ -1,40 +1,28 @@
 # Factory
 
-Start an idea with a user, a visible outcome and a way to prove it worked. Pick libraries when the first workflow needs them.
+Start with one person and something they should be able to accomplish.
 
-## Start here
+Use this repository as a template. Give your agent [the setup prompt](SETUP.md) and an idea. Include any references you want considered. Ask for a build in the same message if you're ready.
 
-**[Copy the setup prompt](SETUP.md)** into your first session. It establishes the ground rules and produces PROJECT.md and FEATURES.md. Supply a one-line idea and any relevant references. The agent documents only the outcomes and features people experience.
+## Start manually
 
-To create the blank product brief manually, install [Bun](https://bun.sh) and run the following in a fresh copy of Factory.
+With [Bun](https://bun.sh) installed, run these from your new copy. No package installation or credentials needed.
 
 ```sh
-bun install --frozen-lockfile
 bun run start --name "Field Notes"
-bun run verify
-```
-
-Keep prior products separate and read-only. A rebuild starts with the same blank brief as a new idea. The planner refuses to overwrite an existing PROJECT.md.
-
-## After discovery
-
-Use the [selection guide](STACK.md) once you know what the first demo must prove. List profiles or compare a combination without writing technical recommendations into the product brief.
-
-```sh
-bun run profiles
 bun run profiles --profile web,api,shared
 ```
 
-## Working agreement
+The first command creates PROJECT.md once and protects existing edits. The second suggests libraries without installing them. Run `bun run profiles` to see all choices.
 
-| Decision | Start here |
-| --- | --- |
-| What should survive a change of stack? | [Principles](PRINCIPLES.md) |
-| What exactly will a user do? | [Product](PRODUCT.md) · [Interaction design](UX.md) |
-| Which library fits this situation? | [Stack](STACK.md) · [Profiles](profiles.json) |
-| Who owns the data and what can fail? | [Engineering](ENGINEERING.md) · [Executable example](example/GUIDE.md) |
-| Who pays and when do we stop? | [Business](BUSINESS.md) |
-| What ships first? | [Roadmap](ROADMAP.md) |
-| How should an agent start and leave the work? | [Agent instructions](AGENTS.md) · [Handoff](HANDOFF.md) |
+## Find guidance
 
-[Verification](VERIFICATION.md) covers the planner, architecture, generated schedules, recovery, mutations, performance and two browser clients. Run `bun install --frozen-lockfile` before the first check. Product releases require separate evidence.
+- [Agent instructions](AGENTS.md) and [principles](PRINCIPLES.md)
+- [Product and milestones](docs/product.md), [design](docs/design.md) and [economics](docs/business.md)
+- [Library choices](docs/stack.md), [engineering](docs/engineering.md) and [testing](docs/testing.md)
+
+## Maintainers
+
+`bun run check` validates the library profiles and runs the planner tests. `bun test` discovers tests across the repository except the [optional shared-state example](examples/shared-state/GUIDE.md), which installs and runs separately. Replace the template check with your product's checks as it takes shape. The included workflow runs only `bun run check`.
+
+Use the [optional comparison exercise](docs/experiments.md) when changing agent guidance.

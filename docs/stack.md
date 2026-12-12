@@ -49,4 +49,4 @@ Use this guide only after defining the product. Run `bun run profiles` for the s
 - A desktop records app starts with `desktop,files`. Use synthetic records to test reopening an edit.
 - A background worker can use `api,compute` without a client.
 
-Inspect the latest compatible releases and their upstream docs before installing. Keep a short decision beside the code with the alternative, measured tradeoff and reason to reconsider. A library appearing here is an evaluation candidate.
+Inspect the latest compatible releases and their upstream docs before installing. Document a surprising tradeoff near its owner. A library appearing here is an evaluation candidate.
