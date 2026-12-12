@@ -1,12 +1,12 @@
 # Base stack
 
-Factory uses one opinionated base stack on **Bun and Bun workspaces** (`apps/*`, `packages/*`) with shared versions pinned in root `package.json` (`workspaces.catalog`). Pull directly from the base stack instead of picking profiles. Reference shared packages with `"catalog:"` and remove anything the product never needs.
+Factory uses one opinionated base stack on **Bun and Bun workspaces** (`apps/*`, `packages/*`, `infra/*`) with shared versions pinned in root `package.json` (`workspaces.catalog`). Pull directly from the base stack instead of picking profiles. Reference shared packages with `"catalog:"` and remove anything the product never needs.
 
 ## Runtime, workspaces and tooling
 
-- **Runtime & workspaces** — Bun (`bun@1.4.5`), Bun workspaces, one root `bun.lock`, strict TypeScript 7, Effect 4 (`effect` including built-in `effect/Schema`, `effect/rpc` and `effect/http-api`, plus `@effect/platform-node`, `@effect/sql-sqlite-bun`, `@effect/opentelemetry`).
+- **Runtime & workspaces** — Bun (`bun@1.4.5`), Bun workspaces, one root `bun.lock`, strict TypeScript 7, Effect 4 (`effect` including built-in `effect/Schema`, `effect/rpc` and `effect/http-api`, plus `@effect/platform-bun`, `@effect/platform-node`, `@effect/sql-pg`, `@effect/sql-sqlite-bun`, `@effect/sql-sqlite-do`, `@effect/opentelemetry`).
 - **Checks built in** — `@effect/tsgo` (Effect-aware typecheck), type-aware Oxlint (`effecttsgo`, React, Unicorn, and custom rules in [packages/oxlint-plugin](../packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep`, `bun test`, and `effect/testing` (`TestClock`, `TestConsole`).
-- **Additional testing when needed** — `@playwright/test` for real browser workflows, `fast-check` for property/sequence tests, and `tinybench` for repeatable microbenchmarks.
+- **Additional testing when needed** — `@playwright/test` for real browser workflows, `@electric-sql/pglite` for offline Postgres tests without Docker, `@alchemy.run/test` for IaC tests, `fast-check` for property/sequence tests, and `tinybench` for repeatable microbenchmarks.
 - **Upgrades** — When upgrading TypeScript, Oxlint or `oxlint-tsgolint`, check [Effect compiler compatibility](https://github.com/Effect-TS/tsgo#supported-package-versions).
 
 ## Web and UI (`apps/web`)
@@ -30,18 +30,18 @@ Factory uses one opinionated base stack on **Bun and Bun workspaces** (`apps/*`,
 
 Mobile is intentionally left out of the base stack for now; prefer responsive web unless a product explicitly requires native mobile.
 
-## Backend, auth, data and infrastructure (`apps/server`, `packages/*`)
+## Backend, auth, data and infrastructure (`apps/server`, `packages/*`, `infra/*`)
 
-Default to **Cloudflare** wherever a Cloudflare primitive fits, and always use the **`cf` CLI** (`cf`, typed `cloudflare.config.ts`, invoked on Node via `bunx cf ...` without `--bun`)—**never `wrangler`**.
+Default to **Cloudflare** wherever a Cloudflare primitive fits. Use **Alchemy v2** (`infra/<service>/alchemy.run.ts`) as Effect-native IaC with `Cloudflare.state()` to provision Cloudflare, PlanetScale and Drizzle migrations together across stages, and use the **`cf` CLI** (`cf`, invoked on Node via `bunx cf ...` without `--bun`) for direct Cloudflare dev, inspection and operations—**never `wrangler`**.
 
 | Situation | Base choice | Notes |
 | --- | --- | --- |
 | API, RPC & wire contracts | **`effect/rpc`**, **`effect/http-api`**, **`effect/Schema`** | Buy into Effect 4 end-to-end (no oRPC). Use `effect/rpc` for typed app RPC and streaming, and `effect/http-api` for REST, webhooks and OpenAPI—keeping typed errors, `Layer` DI and OpenTelemetry spans intact. |
-| Platform, compute & CLI | **Cloudflare Workers** + **`cf` CLI** (`cloudflare.config.ts`) | Never use `wrangler`. Use Cloudflare primitives (Workers, Durable Objects, R2, Queues, Workflows, Hyperdrive, Flagship, AI Gateway, Sandboxes/Containers) wherever available. |
-| Relational cloud database | **PlanetScale** via **Cloudflare Hyperdrive** + `drizzle-orm` / `drizzle-kit` | Connect Workers to PlanetScale through Hyperdrive for pooled, low-latency access. |
+| IaC & stage deploys | **Alchemy v2** (`alchemy`, `@alchemy.run/cloudflare`, `@alchemy.run/planetscale`, `@alchemy.run/drizzle`, `@distilled.cloud/cloudflare`) + **`cf` CLI** | Define stacks in `infra/<service>/alchemy.run.ts` using `Alchemy.Stack`, `Cloudflare.state()` and `RemovalPolicy.retain()` on production databases. Never use `wrangler`. |
+| Relational cloud database | **PlanetScale** (Postgres) via **Cloudflare Hyperdrive** + `drizzle-orm/effect-postgres` + `@effect/sql-pg` (`pg` for migrations) | Provision prod DB, per-stage preview branches, runtime roles, Drizzle migrations and Hyperdrive bindings together in Alchemy; test Postgres queries locally with `@electric-sql/pglite`. |
 | Identity & sessions | **Better Auth** (`better-auth`) | Use Better Auth everywhere—no Clerk. Verify session revocation, tenant membership and account recovery before exposing private data. |
 | Local & embedded storage | `bun:sqlite` or `@effect/sql-sqlite-bun` + `drizzle-orm` / `drizzle-kit` | SQL transactions and backups without a network service (CLI / desktop local state). |
-| Ordered shared resource | **Cloudflare SQLite Durable Objects** + hibernating WebSockets | Co-locate writes with the owner. Define how a hot resource splits. |
+| Ordered shared resource | **Cloudflare SQLite Durable Objects** (`@effect/sql-sqlite-do`) + hibernating WebSockets | Co-locate writes with the owner. Define how a hot resource splits. |
 | Blobs, exports & async work | **Cloudflare R2**, **Queues**, **Workflows** | Keep large payloads out of rows; consumers must tolerate duplicates. |
 | Feature flags & analytics | **Cloudflare Flagship**, **PostHog** (`posthog-js`, `posthog-node`) | Use Flagship for runtime flags; use PostHog for product analytics, funnels and session replay. Scrub PII before export. |
 | Errors, logs & traces | **Sentry** (`@sentry/react`, `@sentry/electron`, `@sentry/cloudflare`), **Cloudflare Workers Observability** (Logs, Traces, Analytics Engine), `@effect/opentelemetry` | Wire Sentry + Cloudflare Observability by default across web, desktop and Workers; export Effect spans via OpenTelemetry and scrub secrets/PII before export. |

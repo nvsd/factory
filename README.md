@@ -6,11 +6,11 @@ Use this repository as a template. Give your agent [the setup prompt](SETUP.md) 
 
 ## Base stack
 
-Factory ships one opinionated base stack documented in [docs/stack.md](docs/stack.md) with shared versions in root `package.json` (`workspaces.catalog`)—no profile picker. Pull what the product needs via `"catalog:"` across `apps/*` and `packages/*`:
+Factory ships one opinionated base stack documented in [docs/stack.md](docs/stack.md) with shared versions in root `package.json` (`workspaces.catalog`)—no profile picker. Pull what the product needs via `"catalog:"` across `apps/*`, `packages/*` and `infra/*`:
 
-- **Runtime & workspaces** — Bun, Bun workspaces, strict TypeScript 7, Effect 4 (`effect/Schema`, `effect/rpc`, `effect/http-api`), local SQLite + Drizzle
+- **Runtime & workspaces** — Bun, Bun workspaces, strict TypeScript 7, Effect 4 (`effect/Schema`, `effect/rpc`, `effect/http-api`, `@effect/sql-pg`, `@effect/sql-sqlite-bun`, `@effect/sql-sqlite-do`), Drizzle + PGlite
 - **Web & desktop** — React + React Compiler, Vite, Tailwind v4, Base UI, TanStack Router, TanStack DB (default for instant local-first UX) + TanStack Query (fallback), LegendList, Tiptap, Electron + `electron-vite` + `electron-builder`
-- **Cloud, data & auth** — Cloudflare Workers, Durable Objects, R2, Queues, Workflows, AI Gateway and Flagship via the `cf` CLI (never `wrangler`), PlanetScale via Cloudflare Hyperdrive, and Better Auth (no Clerk; mobile is left out for now)
+- **Cloud, IaC & auth** — Effect-native Alchemy v2 (`@alchemy.run/cloudflare`, `@alchemy.run/planetscale`, `@alchemy.run/drizzle`), Cloudflare Workers/Durable Objects/R2/Queues/Workflows/AI Gateway/Flagship + `cf` CLI (never `wrangler`), PlanetScale via Cloudflare Hyperdrive, and Better Auth (no Clerk; mobile is left out for now)
 - **Observability & analytics** — PostHog, Sentry (`@sentry/react`, `@sentry/electron`, `@sentry/cloudflare`), Cloudflare Workers Observability (Logs & Traces), and `@effect/opentelemetry`
 - **Lint & checks** — `@effect/tsgo`, type-aware Oxlint (`effecttsgo`, React, Unicorn, plus [packages/oxlint-plugin](packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep` and `bun test`
 
