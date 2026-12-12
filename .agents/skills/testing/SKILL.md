@@ -1,17 +1,14 @@
 ---
 name: testing
-description: Select a reproduction and decide which regression tests deserve to stay.
+description: "Decide how to prove a change, review coverage, or resolve a conflict between a failing test and the requested outcome."
 ---
 
-# Choose the boundary
+# Choose evidence and ownership
 
-Use [the local test policy](../../../docs/testing.md) to decide what deserves permanent coverage. Find the real entry point and the nearest existing case that observes the outcome. Run that case against the original and proposed behavior when possible.
+Start from [the test policy](../../../docs/testing.md). State the behavior in user terms. Find the cheapest boundary that observes it. A parser can establish validity, a database reader can establish durability, and a second client can establish delivery.
 
-| Problem | Where to look |
-| --- | --- |
-| Unsure which layer owns a regression | [Test selection](https://github.com/pingdotgg/t3code/blob/main/docs/internals/15_testing.md#what-to-test) and [overlapping coverage](https://github.com/anomalyco/opencode/blob/dev/packages/app/AGENTS.md#tests) |
-| Async work completes after the command returns | [Completion signals](https://github.com/pingdotgg/t3code/blob/main/docs/internals/15_testing.md#waiting-for-work) |
-| Flaky timers, child processes or leaked state | [Unit test isolation and timing](https://github.com/anomalyco/opencode/blob/dev/.opencode/skills/unit-tests/SKILL.md) |
-| Failure only in a rendered browser | [Browser workflow](../browser-testing/SKILL.md) |
+Reproduce with comparable data on the original and changed code when possible. Locate the first failing assertion. A missing fixture, failed login or crashed process is a setup problem. Confirm the intended assertion actually runs. For new functionality, complete the task with an input outside the demo.
 
-When moving critical coverage, temporarily break the owning behavior in an isolated copy. Check that the intended assertion catches the defect. Restore the original and rerun it. A crash, missing fixture or unrelated assertion proves nothing about the behavior.
+When a test appears wrong, find the independent requirement. Try a valid alternative and a plausible wrong result. For example, a static export can be correct without a button. Check the exported contents and separately exercise an interactive export before changing a shared assertion.
+
+Keep a test only for a consequential gap. Extend the closest existing case. When moving important coverage, break that behavior in a disposable copy and check that the intended assertion fails. Restore the copy and rerun. Remove temporary probes once they have served their purpose.

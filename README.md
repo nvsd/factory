@@ -4,6 +4,18 @@ Build with Bun, strict TypeScript and Effect. Start with one person and somethin
 
 Use this repository as a template. Give your agent [the setup prompt](SETUP.md) and an idea. Include any references you want considered. Ask for a build in the same message if you're ready.
 
+## Start with the full skill library
+
+[Factory's skills](.agents/skills) cover the following tasks. Each directory has a SKILL.md entry point and keeps any deeper references beside it.
+
+- **Product** — discovery, design and performance
+- **Engineering** — Effect, debugging, test selection, unit testing and pull requests
+- **Product surfaces** — browser, component, mobile and desktop testing, focus, accessibility and right-to-left layouts
+- **Data and AI** — database and multiplayer testing, agent testing and AI evaluations
+- **Operating the project** — test-app, debug-app and feature recordings
+
+After discovery, the [setup prompt](SETUP.md) directs the agent to prune irrelevant starter material in your new project when you ask it to build. The template keeps the full set. To recover a skill later, copy its whole directory from Factory and review its local links.
+
 ## Start manually
 
 With [Bun](https://bun.sh) installed, run these from your new copy. Install the locked toolchain once. No credentials needed.

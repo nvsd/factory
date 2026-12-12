@@ -35,16 +35,15 @@ Consider the return path. Can someone cancel, undo, resume or recover where appr
 
 Report what changed, what you observed, what was simulated and any meaningful uncertainty. Keep handoffs and tracker updates proportional to the task.
 
-## Guidance by task
+## Skills and project cleanup
 
-Load only the relevant guidance. Use upstream references for the techniques they explain. Local commands, supported surfaces and product decisions come from this repository.
+Find a relevant [skill](.agents/skills) by its description. If your client does not list skills, search `description:` in `.agents/skills/*/SKILL.md`. Read the matching workflow and open references only as needed. Use [product guidance](docs/product.md) for scope and [the stack guide](docs/stack.md) for library choices.
 
-| Task | Guidance |
-| --- | --- |
-| Discover or rebuild a product | [Discovery](.agents/skills/discovery/SKILL.md) |
-| Design an interaction | [Design](.agents/skills/design/SKILL.md) |
-| Choose a library or boundary | [Stack](docs/stack.md) · [Engineering](docs/engineering.md) |
-| Write or review tests | [Testing](.agents/skills/testing/SKILL.md) |
-| Exercise a web workflow | [Browser testing](.agents/skills/browser-testing/SKILL.md) |
-| Change model behavior | [AI evaluations](.agents/skills/ai-evals/SKILL.md) |
-| Investigate slowness | [Performance](.agents/skills/performance/SKILL.md) |
+Factory itself ships the complete library. In a project made from Factory, once discovery establishes scope and implementation is requested, simplify the copy:
+
+- Remove clearly irrelevant, unmodified starter skill directories with their references. Judge by intended capabilities, including planned work. Keep uncertain cases and project-authored guidance. Preserve the principles, engineering standards and Effect guidance.
+- Trim obsolete starter instructions and repair links. Keep supporting files with the workflow that needs them. A CLI may drop browser and mobile skills. A web project can keep browser and accessibility while dropping native clients.
+- As soon as a workflow runs, specialize `test-app` and `debug-app` with commands and recovery steps you verified. Replace template examples instead of adding a second manual.
+- Check the remaining links and run relevant checks. Mention what was removed briefly.
+
+Never prune this template based on the starter CLI or a sample product. Do not remove guidance just because it was unused in one task.
