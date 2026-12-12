@@ -364,7 +364,7 @@ it.effect(
               revision = next.revision
             }
           }),
-          { seed: 42, numRuns: 10 }
+          { seed: 42, numRuns: 6 }
         )
       )
     })

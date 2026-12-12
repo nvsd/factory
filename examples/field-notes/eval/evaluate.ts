@@ -27,6 +27,10 @@ interface PackageJsonShape {
   readonly overrides?: Record<string, string>
 }
 
+function stripAnsi(text: string): string {
+  return text.replace(/\u001b\[[0-9;]*m/gu, "")
+}
+
 function runShellStep(name: string, cmd: ReadonlyArray<string>): CheckResult {
   const started = performance.now()
   const proc = Bun.spawnSync({
@@ -36,13 +40,19 @@ function runShellStep(name: string, cmd: ReadonlyArray<string>): CheckResult {
     stderr: "pipe"
   })
   const durationMs = Math.round(performance.now() - started)
-  const output = `${proc.stdout.toString()}\n${proc.stderr.toString()}`.trim()
-  const tail = output.split("\n").filter(Boolean).slice(-2).join(" | ").slice(0, 180)
+  const output = stripAnsi(`${proc.stdout.toString()}\n${proc.stderr.toString()}`).trim()
+  const interesting = output
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => /(?:FAIL|Error:|timed out|AssertionError|×)/u.test(line))
+    .slice(0, 3)
+    .join(" | ")
+  const fallback = output.split("\n").filter(Boolean).slice(-3).join(" | ")
   return {
     name,
     passed: proc.exitCode === 0,
     durationMs,
-    summary: proc.exitCode === 0 ? "ok" : tail || `exited ${proc.exitCode}`
+    summary: proc.exitCode === 0 ? "ok" : (interesting || fallback || `exited ${proc.exitCode}`).slice(0, 320)
   }
 }
 
