@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs"
 import assert from "node:assert/strict"
 
 // Seed known semantic defects in an isolated copy. A broken runner is never a kill.
-const source = await Bun.file("example/store.js").text()
+const source = await Bun.file("store.js").text()
 const defects = [
   ["receipt ownership", "receipt.get(actor, id)", 'receipt.get("a", id)'],
   ["replay acknowledgement", 'kind: "replayed"', 'kind: "applied"'],
@@ -13,7 +13,7 @@ const defects = [
 const dir = mkdtempSync(".mutants-")
 try {
   for (const test of ["model.test.js", "store.test.js"])
-    await Bun.write(dir + "/" + test, Bun.file("example/" + test))
+    await Bun.write(dir + "/" + test, Bun.file(test))
   for (const [name, before, after] of [["baseline"], ...defects]) {
     if (before) assert.equal(source.split(before).length, 2, "Update mutation " + name)
     await Bun.write(dir + "/store.js", before ? source.replace(before, after) : source)

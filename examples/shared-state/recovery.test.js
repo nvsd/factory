@@ -10,7 +10,7 @@ test("another process can recover an edit and its receipt after abrupt exit", ()
   const edit = { id: "1", revision: 0, title: "Friday" }
   try {
     const child = Bun.spawnSync([process.execPath, "-e", `
-      import { createStore } from "./example/store.js"
+      import { createStore } from "./store.js"
       const store = createStore(${JSON.stringify(file)})
       if (store.rename("a", ${JSON.stringify(edit)}).kind !== "applied") process.exit(1)
       process.kill(process.pid, "SIGKILL")
@@ -34,7 +34,7 @@ test("two processes competing for revision zero commit only once", async () => {
   const store = createStore(file)
   try {
     const children = ["a", "b"].map(actor => Bun.spawn([process.execPath, "-e", `
-      import { createStore } from "./example/store.js"
+      import { createStore } from "./store.js"
       const db = createStore(process.argv[1])
       const actor = process.argv[2]
       console.log("ready")

@@ -15,7 +15,6 @@ test("profiles compose once and reject unknown choices", () => {
 test("discovery is independent of engineering profiles", () => {
   const text = brief("Demo")
   expect(text).toContain("## Outcomes")
-  expect(text).toContain("FEATURES.md")
   expect(text).not.toContain("Candidate libraries")
   for (const profile of Object.values(catalog)) {
     expect(text).not.toContain(profile.choice)

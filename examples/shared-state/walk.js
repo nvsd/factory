@@ -1,6 +1,6 @@
 import { chromium } from "playwright"
 import assert from "node:assert/strict"
-import { createStore } from "../example/store.js"
+import { createStore } from "./store.js"
 
 // Route all traffic in memory. Only the harness can assign an actor.
 const browser = await chromium.launch()
@@ -15,7 +15,7 @@ async function client(actor, width) {
   await page.route("**/*", async route => {
     const req = route.request()
     if (req.url() === "https://factory.test/")
-      return route.fulfill({ contentType: "text/html", body: await Bun.file("example/client.html").text() })
+      return route.fulfill({ contentType: "text/html", body: await Bun.file("client.html").text() })
     if (req.url() !== "https://factory.test/title") return route.abort()
     if (req.method() === "GET") return route.fulfill({ json: store.read() })
     const input = JSON.parse(req.postData())

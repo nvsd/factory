@@ -16,7 +16,7 @@ if (values.list) {
     const document = brief(values.name)
     // Exclusive creation protects an existing brief even when two agents start together.
     await writeFile("PROJECT.md", document, { flag: "wx" })
-    console.log("Created PROJECT.md. Follow SETUP.md to document outcomes and features.")
+    console.log("Created PROJECT.md. Describe the first useful experience in your brief.")
   } catch (error) {
     console.error(error.code === "EEXIST" ? "PROJECT.md already exists. Review it in place." : error.message)
     process.exitCode = 1

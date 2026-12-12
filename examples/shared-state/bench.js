@@ -1,4 +1,4 @@
-import { createStore } from "../example/store.js"
+import { createStore } from "./store.js"
 import assert from "node:assert/strict"
 
 const start = performance.now()

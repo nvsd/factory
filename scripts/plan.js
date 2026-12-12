@@ -2,25 +2,12 @@ export function brief(name) {
   if (!name?.trim() || /[\r\n]/.test(name)) throw Error("Provide a single-line --name")
   return [
     "# " + name.trim(), "",
-    "## Product rules", "",
-    "Start from first principles. Use references only for user outcomes and features.",
-    "Treat prior behavior as evidence. Decide scope independently.", "",
-    "## Ideal experience", "",
-    "- Person and current workaround —",
-    "- Trigger, action and visible result —",
-    "- Audience and privacy expectations —", "",
+    "## Experience", "",
+    "Who needs this? What should feel easier?", "",
     "## Outcomes", "",
-    "- Observable improvement and measure —",
-    "- What would disprove the idea —",
-    "- Confirmed needs and open assumptions —", "",
+    "What can they accomplish? Separate confirmed needs from assumptions.", "",
     "## First demo", "",
-    "- One complete workflow —",
-    "- Distinctive feature —",
-    "- First failure and recovery —",
-    "- Feature IDs from FEATURES.md —",
-    "- Explicit non-goals —", "",
-    "## Sustainability", "",
-    "- Payer, cost per success and hard limit —", ""
+    "Describe one complete workflow and what makes it distinctive.", ""
   ].join("\n")
 }
 
