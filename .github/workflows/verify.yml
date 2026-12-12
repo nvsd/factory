@@ -20,14 +20,19 @@ jobs:
           bun test ./scripts/plan.test.ts -t "preserves user edits"
           bun test ./scripts/plan.test.ts -t "profile selection"
           copy=$(mktemp -d)
-          git archive HEAD | tar -x -C "$copy" --exclude='.agents/skills/browser-testing' --exclude='.agents/skills/component-testing' --exclude='.agents/skills/mobile-testing' --exclude='.agents/skills/desktop-testing' --exclude='.agents/skills/multiplayer-testing' --exclude='.agents/skills/database-testing' --exclude='.agents/skills/agent-testing' --exclude='.agents/skills/ai-evals' --exclude='.agents/skills/focus-states' --exclude='.agents/skills/rtl-development' --exclude='.agents/skills/record-feature'
+          git archive HEAD | tar -x -C "$copy" --exclude='.agents/skills/browser-testing' --exclude='.agents/skills/component-tests' --exclude='.agents/skills/mobile-testing' --exclude='.agents/skills/desktop-testing' --exclude='.agents/skills/multiplayer-testing' --exclude='.agents/skills/database-testing' --exclude='.agents/skills/agent-testing' --exclude='.agents/skills/ai-evals' --exclude='.agents/skills/focus-states' --exclude='.agents/skills/rtl-development' --exclude='.agents/skills/record-feature'
           cd "$copy"
           test ! -d .agents/skills/browser-testing
           test -f .agents/skills/test-app/SKILL.md
+          test "$(find .agents/skills -name SKILL.md | wc -l)" -eq 11
           bun install --frozen-lockfile --ignore-scripts
           bun run start --name "Local calculator"
           bun run check
+          printf 'export const bad = 0 as unknown as string\n' > probe.ts
+          if bun run lint:patterns > probe.log 2>&1; then exit 1; fi
+          grep 'probe.ts' probe.log
       - name: Exercise the documented two-client fixture
+        if: always()
         working-directory: examples/shared-state
         run: |
           bun install --frozen-lockfile --ignore-scripts
