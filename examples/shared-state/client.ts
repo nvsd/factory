@@ -42,6 +42,21 @@ input.oninput = () => {
   status.textContent = ""
 }
 
+function feedback(result: typeof Reply.Type) {
+  switch (result.kind) {
+    case "applied":
+      return "Saved"
+    case "replayed":
+      return revision > result.committed ? "Earlier edit saved. A newer title is shown." : "Saved"
+    case "conflict":
+      return "The saved title changed. Review it before saving your draft again."
+    case "reused":
+      return "This edit ID was already used. Save again to send a new edit."
+    case "invalid":
+      return "Use 1 to 100 characters after trimming spaces."
+  }
+}
+
 document.querySelector("form")!.onsubmit = event => {
   event.preventDefault()
   if (save.disabled) return
@@ -57,7 +72,7 @@ document.querySelector("form")!.onsubmit = event => {
         if (operation !== pending) return
         pending = undefined
         save.textContent = "Save"
-        status.textContent = ["applied", "replayed"].includes(result.kind) ? "Saved" : "Review edit"
+        status.textContent = feedback(result)
       },
       onFailure() {
         if (operation !== pending) return

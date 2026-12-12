@@ -13,6 +13,7 @@ const walk = Effect.gen(function* () {
     browser => Effect.promise(() => browser.close())
   )
   const store = yield* openStore()
+  const committed = Promise.withResolvers<void>()
   const stalled = Promise.withResolvers<void>()
   const trace: { actor: string; operation: string; result: string; lostAck: boolean; elapsedMs: number }[] = []
   const errors: string[] = []
@@ -37,6 +38,7 @@ const walk = Effect.gen(function* () {
       trace.push({ actor, operation: input.id, result: result.kind, lostAck: drop,
         elapsedMs: performance.now() - start })
       if (drop) {
+        committed.resolve()
         await stalled.promise
         return route.abort()
       }
@@ -55,6 +57,7 @@ const walk = Effect.gen(function* () {
       await draft.press("Enter")
       await a.getByText("Pending Friday").waitFor()
       await a.getByText("Leave editor").press("Enter")
+      await committed.promise
       await b.getByText("Refresh").press("Enter")
       await b.getByText("Friday", { exact: true }).waitFor()
       await b.getByLabel("Title", { exact: true }).fill("Saturday")
@@ -67,11 +70,45 @@ const walk = Effect.gen(function* () {
       assert.deepEqual(await draft.evaluate((el: HTMLInputElement) => [el.value, el === document.activeElement,
         el.selectionStart, el.selectionEnd]), ["Friday", true, 0, 6])
       await a.getByText("Retry").press("Enter")
-      await a.getByText("Saved", { exact: true }).waitFor()
-      await a.getByText("Saturday", { exact: true }).waitFor()
+      await a.getByRole("status").filter({ hasText: /newer title/i }).waitFor()
+      for (const page of [a, b]) {
+        const saved = page.locator("strong")
+        await saved.waitFor()
+        assert.equal(await saved.textContent(), "Saturday")
+      }
       assert.deepEqual(trace.map(t => t.result), ["applied", "applied", "replayed"])
       assert.equal(trace[0].operation, trace[2].operation)
       assert.deepEqual(await Effect.runPromise(store.read), { title: "Saturday", revision: 2 })
+
+      await draft.fill("   ")
+      await draft.press("Enter")
+      await a.getByRole("status").filter({ hasText: /1.*100/ }).waitFor()
+      assert.equal(await draft.inputValue(), "   ")
+
+      // Simulate an ID collision at the transport boundary. The store decides the outcome.
+      await a.route("**/title", route => {
+        const edit = Schema.decodeUnknownSync(Edit)(route.request().postDataJSON())
+        return route.fallback({ postData: JSON.stringify({ ...edit, id: trace[0].operation }) })
+      }, { times: 1 })
+      await draft.fill("Sunday")
+      await draft.press("Enter")
+      await a.getByRole("status").filter({ hasText: /already used/i }).waitFor()
+      assert.equal(await draft.inputValue(), "Sunday")
+      assert.deepEqual(await Effect.runPromise(store.read), { title: "Saturday", revision: 2 })
+
+      await a.getByRole("button", { name: "Save", exact: true }).click()
+      await a.getByRole("status").filter({ hasText: /^Saved$/ }).waitFor()
+      const otherDraft = b.getByLabel("Title", { exact: true })
+      await otherDraft.fill("Monday")
+      await otherDraft.press("Enter")
+      await b.getByRole("status").filter({ hasText: /changed/i }).waitFor()
+      assert.equal(await otherDraft.inputValue(), "Monday")
+      assert.equal(await b.locator("strong").textContent(), "Sunday")
+      assert.deepEqual(await Effect.runPromise(store.read), { title: "Sunday", revision: 3 })
+      await b.getByRole("button", { name: "Save", exact: true }).click()
+      await b.getByRole("status").filter({ hasText: /^Saved$/ }).waitFor()
+      assert.notEqual(trace.at(-2)?.operation, trace.at(-1)?.operation)
+      assert.deepEqual(await Effect.runPromise(store.read), { title: "Monday", revision: 4 })
       assert.deepEqual(errors, [])
     } finally {
       stalled.resolve()

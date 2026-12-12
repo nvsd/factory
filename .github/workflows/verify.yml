@@ -9,8 +9,22 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 5
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run check
+      - name: Compare the same walkthrough against the previous and updated client
+        working-directory: examples/shared-state
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          bun run check
+          bun run playwright install chromium --with-deps --only-shell
+          cp client.ts "$RUNNER_TEMP/new-client.ts"
+          git show 4d1e5a50c680846d28c71cdbe5e868addda9d47c:examples/shared-state/client.ts > client.ts
+          if bun run walk > "$RUNNER_TEMP/before.log" 2>&1; then exit 1; fi
+          cat "$RUNNER_TEMP/before.log"
+          grep -i 'newer title' "$RUNNER_TEMP/before.log"
+          cp "$RUNNER_TEMP/new-client.ts" client.ts
+          bun run walk
