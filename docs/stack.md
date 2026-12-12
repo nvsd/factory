@@ -42,7 +42,8 @@ Default to **Cloudflare** wherever a Cloudflare primitive fits, and always use t
 | Local & embedded storage | `bun:sqlite` or `@effect/sql-sqlite-bun` + `drizzle-orm` / `drizzle-kit` | SQL transactions and backups without a network service (CLI / desktop local state). |
 | Ordered shared resource | **Cloudflare SQLite Durable Objects** + hibernating WebSockets | Co-locate writes with the owner. Define how a hot resource splits. |
 | Blobs, exports & async work | **Cloudflare R2**, **Queues**, **Workflows** | Keep large payloads out of rows; consumers must tolerate duplicates. |
-| Feature flags, observability & infra | **Cloudflare Flagship**, OpenTelemetry, Sentry (Alchemy when multi-provider infra is needed) | Scrub secrets and private data before export. |
+| Feature flags & analytics | **Cloudflare Flagship**, **PostHog** (`posthog-js`, `posthog-node`) | Use Flagship for runtime flags; use PostHog for product analytics, funnels and session replay. Scrub PII before export. |
+| Errors, logs & traces | **Sentry** (`@sentry/react`, `@sentry/electron`, `@sentry/cloudflare`), **Cloudflare Workers Observability** (Logs, Traces, Analytics Engine), `@effect/opentelemetry` | Wire Sentry + Cloudflare Observability by default across web, desktop and Workers; export Effect spans via OpenTelemetry and scrub secrets/PII before export. |
 | Billing | Hosted Stripe Checkout + verified, deduplicated webhooks | Reconcile provider events against the ledger. |
 | AI & agents | Effect Schema over **Cloudflare AI Gateway**; OpenCode Effect SDK for persistent sessions/tools | Isolate tenants, deny unauthorized tools and test interrupted calls. |
 | Realtime audio / video | LiveKit client and server SDKs | Mint short-lived room grants on a trusted server. |

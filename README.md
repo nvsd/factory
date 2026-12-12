@@ -11,6 +11,7 @@ Factory ships one opinionated base stack documented in [docs/stack.md](docs/stac
 - **Runtime & workspaces** — Bun, Bun workspaces, strict TypeScript 7, Effect 4, local SQLite + Drizzle
 - **Web & desktop** — React + React Compiler, Vite, Tailwind v4, Base UI, TanStack Router, TanStack DB (default for instant local-first UX) + TanStack Query (fallback), `@effect/atom-react`, Zustand, LegendList, Tiptap, Electron + `electron-vite` + `electron-builder`
 - **Cloud, data & auth** — Cloudflare Workers, Durable Objects, R2, Queues, Workflows, AI Gateway and Flagship via the `cf` CLI (never `wrangler`), PlanetScale via Cloudflare Hyperdrive, and Better Auth (no Clerk; mobile is left out for now)
+- **Observability & analytics** — PostHog, Sentry (`@sentry/react`, `@sentry/electron`, `@sentry/cloudflare`), Cloudflare Workers Observability (Logs & Traces), and `@effect/opentelemetry`
 - **Lint & checks** — `@effect/tsgo`, type-aware Oxlint (`effecttsgo`, React, Unicorn, plus [packages/oxlint-plugin](packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep` and `bun test`
 
 ## Start with the full skill library
