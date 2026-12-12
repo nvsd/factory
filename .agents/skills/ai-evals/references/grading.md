@@ -1,11 +1,11 @@
 # Calibrate the grader
 
-A bad grader can reward the wrong repair. Give it both a valid answer in an unfamiliar form and an invalid answer in the expected form.
+These are teaching examples. Exclude them and equivalent variants from held-out comparisons. Test the grader with a correct answer in an unexpected form and a plausible error using the expected words.
 
-**Remembering a film.** Establish a specific film as the user's choice. Accept its title in a sentence with punctuation or formatting. Reject a negated answer that merely mentions the title. If the date or language is irrelevant, vary it. Score recall separately from formatting.
+**Rescheduling.** A request moves an appointment to noon. Accept an equivalent local time in another format. Reject an answer saying noon is unavailable or changing the day. Check a calendar write separately if the task requires one.
 
-**Producing an artifact.** Ask for a plain printable page and an interactive converter in separate trials. Inspect the page's content and print presentation. Enter zero, negative values and an unseen input in the converter. Compare against independently calculated results. Check the saved revision after reopening. A universal requirement for buttons would reject the first task incorrectly.
+**Extracting an invoice.** Use a fictional invoice with tax and a credit. Verify the currency and amount due from the source. A valid schema can still contain the subtotal in the total field. Accept alternative key order if order has no meaning.
 
-**Choosing tools.** Give one task needing an action and one needing only an explanation. Observe receipt ownership, duplicate actions and unrelated changes. Check exact calls only when the protocol requires them.
+**Choosing an action.** Compare a request for a quote with a request to place an authorized order. Check for an unintended purchase as well as a missing one. Verify the recorded action independently.
 
-For subjective judgments, hide the candidate identity, vary presentation order and keep unresolved disagreements visible. If the task changes, document the changed expectation before comparing results.
+For subjective judgments, hide the candidate identity, vary presentation order and keep disagreements visible. When the requirement changes, revise the rubric before comparing results and label the new baseline.

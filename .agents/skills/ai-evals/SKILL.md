@@ -1,6 +1,6 @@
 ---
 name: ai-evals
-description: "Evaluate model-facing instructions, schema changes, recommendations or generated artifacts against real tasks and controls."
+description: "Compare model decisions and output quality when prompts, tool descriptions or schemas change."
 ---
 
 # Evaluate a capability
@@ -15,6 +15,6 @@ Use the production instructions and tool schemas. Select one sanitized failure a
 | Follows a required format | Parse and validate the required fields |
 | Improves subjective quality | Review blinded samples against the same criteria |
 
-When the evaluator changes, rerun the known bad and good outputs before judging the model. See [worked cases](references/grading.md). Keep expected outcomes outside the executing agent's control. Report model, attempts, successes, cost when relevant, and the most informative failure.
+When the evaluator changes, rerun the known bad and good outputs before judging the model. See [worked cases](references/grading.md). Use separate reviewer-controlled cases for held-out comparisons. Never score the worked examples as fresh trials. Report model, attempts, successes, cost when relevant, and the most informative failure.
 
-For an experiment on Factory's instructions, use [the comparison exercise](../../../docs/experiments.md).
+For tool execution and recovery, inspect the actual effects independently of the model’s explanation.

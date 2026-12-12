@@ -1,6 +1,6 @@
 ---
 name: unit-tests
-description: "Write, narrow or repair Bun and Effect tests, especially timers, flaky async work, leaked state and generated failures."
+description: "Implement and troubleshoot focused Bun and Effect tests for a chosen behavior."
 ---
 
 # Make one failure reproducible

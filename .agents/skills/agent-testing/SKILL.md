@@ -1,6 +1,6 @@
 ---
 name: agent-testing
-description: "Verify agent runs, tool calls, delegation, cancellation, resumption and the real effects of generated work."
+description: "Verify execution after an agent decides to act, including delegation, tool effects, interruption and replay."
 ---
 
 # Follow one run to its consequence

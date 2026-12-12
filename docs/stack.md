@@ -12,9 +12,15 @@ Use this guide only after defining the product. Run `bun run profiles` for the s
 | Interactive web screens | React + Vite, CSS variables, Lucide, Base UI or shadcn components | Add TanStack Router for typed navigation, Query for server cache and Table for interactive grids. Each solves a different problem. |
 | Dense datasets | TanStack Table with server filtering and pagination | Profile rendering first. Add TanStack Virtual when visible rows dominate layout cost. |
 | Rich documents | Tiptap or ProseMirror | Add Yjs if two people must edit the same content concurrently. |
-| Native desktop integration | Electron for Chromium and Node tooling, Tauri for small bundles with a Rust host | Use a web app when file access and OS integration are unnecessary. |
+| Native desktop integration | Electron with electron-vite and TypeScript for main, preload and renderer | Keep web-only projects free of desktop dependencies. |
 | Native mobile | Expo + React Native, secure storage for credentials | Prefer responsive web if browser capabilities cover the full flow. |
 | Voice and video | LiveKit client and server SDKs | Compare managed media cost against operating your own infrastructure at measured usage. |
+
+### Desktop apps
+
+Use Electron's [process model](https://www.electronjs.org/docs/latest/tutorial/process-model). Keep privileged operations in the main process. Expose narrow, typed actions through an isolated preload bridge. Validate IPC senders and decode payloads with Effect Schema at the receiving boundary. Keep the renderer sandboxed with Node integration disabled. Follow the [Electron security guide](https://www.electronjs.org/docs/latest/tutorial/security).
+
+Use Bun for development tooling. The packaged app uses Electron's embedded runtimes. Check native module compatibility against the packaged build. Keep authored logic in TypeScript with Effect.
 
 ## Data, synchronization and infrastructure
 
@@ -63,7 +69,7 @@ Run `bun run profiles --profile property,browser` to see packages and verificati
 
 - A landing page starts with `site`. Add a server only for the first action that needs one.
 - A shared planning tool starts with `web,api,shared`. Add `agent` if a reusable session or tool call is central.
-- A desktop records app starts with `desktop,files`. Use synthetic records to test reopening an edit.
+- A desktop records app starts with `desktop`. Add `files` for remote uploads. Use synthetic records to test reopening an edit.
 - A background worker can use `api,compute` without a client.
 
 Inspect the latest compatible releases and their upstream docs before installing. Document a surprising tradeoff near its owner. A library appearing here is an evaluation candidate.

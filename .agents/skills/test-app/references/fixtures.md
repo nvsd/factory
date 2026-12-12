@@ -17,4 +17,4 @@ bun run playwright install chromium --only-shell
 bun run walk
 ```
 
-Install the browser once on a supported host with its platform libraries. The first actor loses an acknowledgement and retries after the second edit. Expect an applied edit, a second applied edit and a replay. The walkthrough checks the first actor sees the newer title after retry and verifies the stored revision. The harness assigns identities and intercepts transport. It has no production login or remote database.
+Install the browser once on a supported host with its platform libraries. The first actor loses an acknowledgement and retries after the second edit. After the retry the walkthrough checks the saved title in both windows and reads the stored revision. It then exercises a blank title, an injected ID collision and a conflicting edit. The harness assigns identities and intercepts transport. It has no production login or remote database.

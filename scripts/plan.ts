@@ -38,7 +38,7 @@ export const compare = Effect.fnUntraced(function* (selection: string, catalog: 
       return yield* Effect.fail("Unknown profile: " + key + ". Run bun run profiles.")
     const { title, choice, packages, proof } = catalog[key]
     lines.push("", "### " + title, "", choice)
-    if (packages.length) lines.push("", "Evaluate " + packages.map((p) => "`" + p + "`").join(", ") + ".")
+    if (packages.length) lines.push("", "Packages " + packages.map((p) => "`" + p + "`").join(", ") + ".")
     lines.push("", "**Proof** " + proof)
   }
   return lines.join("\n").trim()

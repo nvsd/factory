@@ -1,6 +1,6 @@
 ---
 name: debugging
-description: "Reproduce a defect, distinguish setup failures from product failures, or isolate the cause of an intermittent regression."
+description: "Isolate a cause by comparing a failing case with a working case and testing competing explanations."
 ---
 
 # Find the first wrong result

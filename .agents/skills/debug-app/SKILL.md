@@ -1,6 +1,6 @@
 ---
 name: debug-app
-description: "Locate evidence in the current project's runtime, trace a broken workflow across processes and diagnose development-only failures."
+description: "Find the current project's running build, logs, state and commands for a local investigation."
 ---
 
 # Trace this project's runtime

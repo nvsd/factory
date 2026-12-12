@@ -19,13 +19,13 @@
     "proof": "Complete the core flow by keyboard at phone and desktop widths."
   },
   "desktop": {
-    "title": "Desktop and offline",
-    "choice": "Evaluate Electron for Chromium and Node integration, with a narrow preload bridge and local SQLite.",
+    "title": "Electron desktop app",
+    "choice": "Use Electron with electron-vite and TypeScript for main, preload and renderer. Expose scoped actions through contextBridge and validate IPC senders and payloads in main.",
     "packages": [
       "electron",
       "electron-vite"
     ],
-    "proof": "Relaunch offline and recover a pending edit. Refuse an unauthorized bridge call."
+    "proof": "Exercise the packaged app. Verify a native action and confirm an unauthorized IPC request has no effect."
   },
   "mobile": {
     "title": "Native mobile",

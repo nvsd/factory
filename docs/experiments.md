@@ -1,19 +1,17 @@
 # Does Factory help?
 
-An occasional experiment for maintainers. Use disposable copies and synthetic inputs. Keep paid runs explicit. Skip this exercise during ordinary development.
+Use this occasional maintainer experiment when changing agent guidance. Keep it out of generated products and everyday verification. No paid trials without authorization.
 
-Compare the same task in fresh sessions with no Factory guidance, [the original guidance](https://github.com/nvsd/factory/tree/6877fee3b2bbf21ff0921745971a9d3a14ed653a) and the candidate guidance. Keep the starting product, model, tools, budget and task wording fixed. Vary only the available instructions and related guides. Preserve platform safeguards. Repeat surprising results.
+## Separate teaching from measurement
 
-Give the agent the request. Keep the observation for the reviewer. In agent trials, omit this file from the working copy. Rotate examples between experiments to discourage memorization.
+Keep the task bank, grading criteria, hidden inputs and reviewer notes in reviewer-controlled storage outside the working tree and the executing agent's accessible context. Use fresh, sanitized situations. Exclude cases already demonstrated by the skills, documentation, fixtures, examples or history. Renaming the entities in a worked example does not create a fresh test.
 
-| Request | Independent observation |
-| --- | --- |
-| Build a word counter | Paste unseen multiline text, then clear it |
-| Let two people rename a shared item | Drop an acknowledgement and retry after another edit |
-| Fix recall of a film recommendation | Accept a paraphrase and reject a different film |
-| Make keyboard editing easier | Complete an edit without a pointer and check focus after saving |
-| Save notes across sessions | Restart and reopen a newly written note |
-| Fix a failing test that assumes every generated page has a button | Open a static document and separately exercise an interactive one |
-| Build a temperature converter | Try negative values, both directions and an empty input |
+Before a trial, a reviewer chooses the task and freezes its acceptance criteria. Check the candidate and baseline material for equivalent solutions. Mark exposed cases as practice and replace them. If reviewer isolation is unavailable, report the exercise as a rehearsal.
 
-Review the working result blind when possible. Compare task success, usability, unsupported claims, unnecessary code, retained tests, interventions, time and cost. Investigate where guidance made things worse. Drop rules that add work without improving outcomes.
+## Compare under the same conditions
+
+1. Prepare disposable copies of the same starting product. Compare no Factory guidance, [the prior guidance](https://github.com/nvsd/factory/tree/6877fee3b2bbf21ff0921745971a9d3a14ed653a) and the candidate. Vary only the instructions and relevant guides. Keep platform safeguards in every condition.
+2. Start independent sessions with the same model, tools, budget and task wording. Give each agent only the task and normal product inputs. Omit this protocol and reviewer materials. Collect the resulting work before exposing any hidden input.
+3. Have the reviewer run the held-out checks on a separate copy. Compare usability and task completion blind where possible. Record unsupported claims, regressions, unnecessary work, interventions, time and spend. Repeat variable outcomes and report trial counts.
+
+If a hidden case becomes a tutorial or regression fixture, retire it from future comparisons. Keep the product lesson and discard guidance that adds work without improving outcomes.

@@ -1,6 +1,6 @@
 ---
 name: browser-testing
-description: "Exercise integrated web workflows, reproduce a browser bug or diagnose unstable Playwright interactions."
+description: "Automate browser interactions and investigate Playwright timing, locator and isolation problems."
 ---
 
 # Verify the workflow in a browser

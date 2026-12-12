@@ -1,6 +1,6 @@
 ---
 name: test-app
-description: "Start or reuse the local application, create safe test state and exercise a real end-to-end workflow. Adapt this skill as the project becomes runnable."
+description: "Launch this project, establish isolated data and exercise its first useful workflow."
 ---
 
 # Operate this project
