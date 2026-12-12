@@ -25,8 +25,8 @@ const MESSAGE =
   "Does it respond to a user action? Do it in that handler. " +
   "Does it reset state when a prop changes? Key the component on that prop. " +
   "Does it tell a parent or store that a value changed? Do it where the change happens. " +
-  "Does it load app data? Read it from an atom. " +
-  "Does it read a value from outside React? Use an atom or useSyncExternalStore. " +
+  "Does it load app data? Read it from a TanStack DB live query or route loader. " +
+  "Does it read a value from outside React? Use a live query or useSyncExternalStore. " +
   "An effect that sets state another effect reads is one handler or one derivation. " +
   "An effect is right only when it keeps something outside React in step with this component while mounted: " +
   "a DOM node, listener, timer, native module, connection, router, imperative toast, " +

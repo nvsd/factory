@@ -4,7 +4,7 @@ Factory uses one opinionated base stack on **Bun and Bun workspaces** (`apps/*`,
 
 ## Runtime, workspaces and tooling
 
-- **Runtime & workspaces** — Bun (`bun@1.4.5`), Bun workspaces, one root `bun.lock`, strict TypeScript 7, Effect 4 (`effect`, `@effect/platform-node`, `@effect/sql-sqlite-bun`).
+- **Runtime & workspaces** — Bun (`bun@1.4.5`), Bun workspaces, one root `bun.lock`, strict TypeScript 7, Effect 4 (`effect` including built-in `effect/Schema`, `effect/rpc` and `effect/http-api`, plus `@effect/platform-node`, `@effect/sql-sqlite-bun`, `@effect/opentelemetry`).
 - **Checks built in** — `@effect/tsgo` (Effect-aware typecheck), type-aware Oxlint (`effecttsgo`, React, Unicorn, and custom rules in [packages/oxlint-plugin](../packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep`, `bun test`, and `effect/testing` (`TestClock`, `TestConsole`).
 - **Additional testing when needed** — `@playwright/test` for real browser workflows, `fast-check` for property/sequence tests, and `tinybench` for repeatable microbenchmarks.
 - **Upgrades** — When upgrading TypeScript, Oxlint or `oxlint-tsgolint`, check [Effect compiler compatibility](https://github.com/Effect-TS/tsgo#supported-package-versions).
@@ -15,8 +15,8 @@ Factory uses one opinionated base stack on **Bun and Bun workspaces** (`apps/*`,
 | --- | --- | --- |
 | Framework & build | `react`, `react-dom`, `vite`, `@vitejs/plugin-react`, `babel-plugin-react-compiler` | Let React Compiler handle memoization (`factory/no-manual-memo` and `factory/no-unreasoned-state-sync` enforce this). |
 | Styling & primitives | `tailwindcss` v4 (`@tailwindcss/vite`), `@base-ui/react`, `lucide-react` | Accessible primitives first; no native `title` tooltips (`factory/no-native-title-tooltip`). |
-| Routing & client data | `@tanstack/react-router`, `@tanstack/react-db` (`@tanstack/db`, `@tanstack/query-db-collection`), `@tanstack/react-query` | Default to TanStack Router + TanStack DB for normalized collections, live queries and instant optimistic mutations so the UI avoids loading indicators. Use TanStack Query where collection modeling does not fit (one-off RPCs, unnormalized search, server-paginated reports). |
-| Local UI state | `@effect/atom-react`, `zustand` | Keep ephemeral UI state local; derive in render instead of synchronizing with `useEffect`. |
+| Routing & client data | `@tanstack/react-router`, `@tanstack/react-db` (`@tanstack/db`, `@tanstack/query-db-collection`), `@tanstack/react-query` | Default to TanStack Router + TanStack DB for normalized collections, live queries, local drafts/prefs and instant optimistic mutations so the UI avoids loading indicators. Use TanStack Query where collection modeling does not fit (one-off RPCs, unnormalized search, server-paginated reports). |
+| Local UI state | React state + TanStack Router search params | Keep filters/tabs/drawers in typed Router search params and ephemeral state in plain React state (memoized by React Compiler) or `useSyncExternalStore`. No Zustand or extra client state store; derive in render instead of synchronizing with `useEffect`. |
 | Lists, pacing & interaction | `@legendapp/list`, `@tanstack/react-pacer`, `@dnd-kit/core` | Virtualize large lists early; keep animations off continuous repaints. |
 | Rich editing | `@tiptap/core`, `@tiptap/react`, `@tiptap/starter-kit` | Add Yjs only when two people edit the same document concurrently. |
 | Terminals, diffs & file search | `libghostty-wasm`, `node-pty`, `@pierre/diffs`, `@pierre/trees`, `@ff-labs/fff-bun` | Pull in when building developer tools, editors or code views. |
@@ -36,6 +36,7 @@ Default to **Cloudflare** wherever a Cloudflare primitive fits, and always use t
 
 | Situation | Base choice | Notes |
 | --- | --- | --- |
+| API, RPC & wire contracts | **`effect/rpc`**, **`effect/http-api`**, **`effect/Schema`** | Buy into Effect 4 end-to-end (no oRPC). Use `effect/rpc` for typed app RPC and streaming, and `effect/http-api` for REST, webhooks and OpenAPI—keeping typed errors, `Layer` DI and OpenTelemetry spans intact. |
 | Platform, compute & CLI | **Cloudflare Workers** + **`cf` CLI** (`cloudflare.config.ts`) | Never use `wrangler`. Use Cloudflare primitives (Workers, Durable Objects, R2, Queues, Workflows, Hyperdrive, Flagship, AI Gateway, Sandboxes/Containers) wherever available. |
 | Relational cloud database | **PlanetScale** via **Cloudflare Hyperdrive** + `drizzle-orm` / `drizzle-kit` | Connect Workers to PlanetScale through Hyperdrive for pooled, low-latency access. |
 | Identity & sessions | **Better Auth** (`better-auth`) | Use Better Auth everywhere—no Clerk. Verify session revocation, tenant membership and account recovery before exposing private data. |
