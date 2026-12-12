@@ -1,0 +1,11 @@
+{
+  "name": "factory-starter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun scripts/start.js",
+    "profiles": "bun scripts/start.js --list",
+    "test": "bun test",
+    "verify": "bun test && bun scripts/check.js"
+  }
+}
