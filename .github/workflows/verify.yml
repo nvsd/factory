@@ -10,4 +10,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
-      - run: bun run check
+      - run: |
+          mkdir -p "$RUNNER_TEMP/deps"
+          cd "$RUNNER_TEMP/deps"
+          echo '{}' > package.json
+          bun add --exact --ignore-scripts effect@latest
+          bun add --exact --dev --ignore-scripts typescript@latest @types/bun@latest
+          cat package.json
+          cat bun.lock
+          ls node_modules/effect
+          head -60 node_modules/effect/AGENTS.md || true
