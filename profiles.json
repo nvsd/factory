@@ -39,7 +39,7 @@
   },
   "api": {
     "title": "Service or data import",
-    "choice": "Effect Schema at untrusted boundaries. Use Effect for scoped resources, typed failures and cancellation. Start with Bun.serve or a Worker fetch handler.",
+    "choice": "Effect Schema to validate and normalize once at untrusted boundaries. Use Effect for scoped resources, typed failures and cancellation, paired with Oxlint anti-slop/Effect rules. Start with Bun.serve or a Worker fetch handler.",
     "packages": [
       "effect"
     ],
@@ -63,7 +63,7 @@
       "effect",
       "@opencode/sdk"
     ],
-    "proof": "Replay an accepted turn, check one usage reservation and verify a second tenant sees no context."
+    "proof": "Replay an accepted turn, check one usage reservation, verify a second tenant sees no context and run source-imported evals with before-fix and control cases."
   },
   "voice": {
     "title": "Realtime audio",

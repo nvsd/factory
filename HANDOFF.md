@@ -8,7 +8,7 @@ Update this file when pausing or transferring ownership. Keep it short enough to
 - **Intent** — Current demo, tracker links and acceptance criteria.
 - **Run** — Tool versions, install command, start command and local route.
 - **Configuration** — Variable names and where authorized credentials live. Omit values.
-- **Proved** — Exact command, observed result and environment. Distinguish local fixtures, emulators, live providers and production.
+- **Proved** — Exact command, observed result and environment. Distinguish local fixtures, emulators, live providers and production. Note `Tests kept: none` when proof did not clear the permanent test keep bar (e.g. a base-fails / head-passes repro or before/after captures).
 - **Open** — First failing step, expected behavior, actual result and smallest reproduction.
 - **Decisions** — Why the current approach won and what evidence would change it.
 - **Next** — One concrete action, its owner and any necessary approval.

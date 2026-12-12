@@ -2,7 +2,7 @@
 
 Use this guide only after defining the product. Run `bun run profiles` for the short list or `bun run profiles --profile web,api,shared` to print candidate libraries and proofs. Evaluate each option against the new product requirements. No vendor credentials or installations are required to plan.
 
-**Default tooling** — Bun, TypeScript for application code, bun:test, Oxlint and Oxfmt. Add Playwright for browser workflows. Use one lockfile. Keep a single package until a second runtime or deployable creates a real boundary.
+**Default tooling** — Bun, TypeScript for application code, bun:test, Oxlint and Oxfmt. Add Playwright for browser workflows. Enforce anti-slop and test-hygiene rules in Oxlint rather than prose—for example, [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop) for TypeScript and Effect, plus rules banning sleeps, polling loops, wall-clock checks, `mock.module` and unreasoned suppressions in tests. Use one lockfile. Keep a single package until a second runtime or deployable creates a real boundary.
 
 ## User surfaces
 

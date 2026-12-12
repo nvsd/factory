@@ -10,7 +10,7 @@ For a new idea or rebuild, follow [the setup prompt](SETUP.md). Read [Principles
 
 Read the closest GUIDE.md in the new project before changing an area.
 
-- In the new project, inspect Git status, package scripts, lockfiles and tests. Preserve unrelated edits. Use fictional data for examples.
+- In the new project, inspect Git status, package scripts, lockfiles and tests. Preserve unrelated edits. Use fictional data for examples. Record repo-specific footguns at the top of the project's AGENTS.md (for example, never `pkill -f` by worktree path and never write to a live user database).
 - Read [Product](PRODUCT.md), [UX](UX.md), [Business](BUSINESS.md) and [Roadmap](ROADMAP.md) for the affected flow. If a tracker is connected, read the matching milestone, acceptance criteria and recent decisions. Report disagreements with observed behavior. Keep external changes within the user's authorization.
 - State the user action, expected visible result, owner and simplest failure that would disprove it. Reproduce the failure or write a failing test. Deliver one complete workflow.
 
@@ -29,8 +29,10 @@ A feature is complete only when the user can accomplish their intended outcome u
 
 Iterate locally with `bun run check` or a focused `bun test <file>`. Run `bun run verify` before pushing while CI and `bun run verify:release` own the deeper suites (`bun run verify:deep` and `bun run walk`). Add product-specific checks as the app grows. For UI work exercise keyboard, narrow screens, reduced motion and failed requests. For shared state use independent clients and a lost acknowledgement. For AI separate fixture results from real inference. Keep default verification offline and non-billable.
 
-Proof of a fix is not automatically a permanent test. Commit a permanent test only when it clears the keep bar in [Verification](VERIFICATION.md); preserve minimized failures as named tests when they do.
+Proof of a fix is not automatically a permanent test. Commit a permanent test only when it clears the keep bar in [Verification](VERIFICATION.md); preserve minimized failures as named tests when they do. Otherwise record the proof (such as a base-fails / head-passes repro or before/after UI captures) and note `Tests kept: none` in the handoff or PR.
 
 Leave a [handoff](HANDOFF.md) with exact commands, observed results, untested paths and next action. Never report a deployment, payment or completed job from optimistic state.
 
 Follow [Verification](VERIFICATION.md) for every milestone. Record the owner, counterexample, reproduction and evidence beside each change. Run `bun run walk` for interaction and synchronization changes. Before a product release, require `bun run verify:release` against the candidate commit and review the underlying evidence. Report missing proof explicitly.
+
+If a rule here fights the task in front of you, say so loudly and confirm before breaking it.

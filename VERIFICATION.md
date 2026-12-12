@@ -11,6 +11,9 @@ Proof of a fix is not automatically a permanent test. Commit a permanent test on
 
 Extend an existing test at the lowest failing layer before adding a new file. Leave out compliance ceremony—feature-ID grep gates, mock-call mirrors and redundant checks—and exercise unfamiliar real-world inputs and recoverable failures instead of only canonical happy paths.
 
+- **Wait on state, not clocks.** Drain workers, await persisted events or deferreds and use fake clocks (`TestClock`) for time logic. Never add sleeps, polling loops, wall-clock deltas or per-test timeout bumps to make a test pass. Check changed tests for flakes with `bun test <file> --rerun-each 10 --randomize`.
+- **Prove before committing.** For user-reproducible bugs, prefer a repro script or scenario that fails on `base` and passes on `head` (with before/after captures for UI work) rather than committing brittle browser tests for visual or one-off fixes. Record `Tests kept: none` in the handoff or PR when a fix does not clear the keep bar.
+
 ## Daily checks
 
 Install with `bun install --frozen-lockfile`. Install Chromium once with
@@ -20,14 +23,14 @@ After setup the default checks use local fixtures without credentials, deploymen
 | Command | Tier | Failure that stops the check |
 | --- | --- | --- |
 | `bun run check` | Inner loop | Architecture boundary violation, extra lockfile, or broken planner, contract, reference model, process recovery, competing writers or evidence validator |
-| `bun run verify` | Pre-push | Anything in `check`, a missing document link or an incomplete profile |
+| `bun run verify` | Pre-push | Anything in `check`, a missing document link, an incomplete profile, a drifted `CLAUDE.md` pointer or `AGENTS.md` + `PRINCIPLES.md` exceeding the agent-context budget |
 | `bun run verify:deep` | CI / deep | Anything in `verify`, a surviving seeded mutation or local p95 above 10 ms for 1,000 write/replay pairs |
 | `bun run walk` | Interaction / CI | Two Chromium contexts fail to converge across a stalled and dropped response |
 | `bun run verify:release report.json` | Release | `verify:deep`, `walk` or candidate evidence fail |
 
 Individual sub-checks (`bun test`, `bun run architecture`, `bun run mutate`, `bun run bench`) also run standalone when narrowing a failure.
 
-The Verify workflow runs `verify:deep` and `walk` on pushes and pull requests. Weekly and manual runs also explore 5,000 sequences with a changing seed. Select **verify** as a required status check in each project's branch rules. The separate release workflow checks a supplied report against the selected commit. Make the publication job depend on **evidence** when adding a deployment. Neither workflow publishes.
+The Verify workflow runs `verify:deep` and `walk` on pushes and pull requests. Weekly and manual runs also explore 5,000 sequences with a changing seed. Select **verify** as a required status check in each project's branch rules. The separate release workflow checks a supplied report against the selected commit. Make the publication job depend on **evidence** when adding a deployment. Neither workflow publishes. In larger products with model prompts or tool schemas, add a CI ratchet against measured context size so agent context cannot grow silently.
 
 ### Reproduce a failure
 
@@ -86,7 +89,7 @@ Reviewers verify scope exclusions, observation provenance and linked records. Th
 
 ### Additional records for applicable scopes
 
-For agent evaluations supply an **agent** object like the following. Freeze the same task set and harness across model/gateway pairs. Compute SHA-256 from the independently captured output bytes. Keep expected artifacts outside the executing model's control. The [grader](verification/release.js) requires every task once per pair and rejects mismatches. For subjective work add blinded human review.
+For agent evaluations supply an **agent** object like the following. Freeze the same task set and harness across model/gateway pairs. Import prompts, instructions and tool schemas directly from source rather than copying them into the eval, add cases that fail before the fix plus control cases that guard ordinary work, compare multi-sample runs against a baseline on the same model, and run grader unit tests in CI while keeping paid model calls local. Compute SHA-256 from the independently captured output bytes. Keep expected artifacts outside the executing model's control. The [grader](verification/release.js) requires every task once per pair and rejects mismatches. For subjective work add blinded human review.
 
 ```json
 {
