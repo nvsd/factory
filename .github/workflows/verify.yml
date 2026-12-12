@@ -14,3 +14,6 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run check
+      - name: Verify shared-state example
+        working-directory: examples/shared-state
+        run: bun install --frozen-lockfile --ignore-scripts && bun run check && bun run mutate

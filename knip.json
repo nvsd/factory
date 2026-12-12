@@ -1,11 +1,17 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "project": [
-    "**/*.{ts,tsx}",
-    "!examples/shared-state/**",
-    "!dist/**",
-    "!coverage/**"
-  ],
+  "workspaces": {
+    ".": {
+      "project": [
+        "scripts/**/*.{ts,tsx}"
+      ]
+    },
+    "packages/oxlint-plugin": {
+      "project": [
+        "**/*.{ts,tsx}"
+      ]
+    }
+  },
   "ignore": [
     "examples/shared-state/**"
   ],

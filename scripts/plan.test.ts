@@ -1,35 +1,44 @@
+import { expect, test } from "bun:test"
 import { Effect, Exit } from "effect"
 import { TestConsole } from "effect/testing"
-import { expect, test } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import catalog from "../profiles.json"
-import { brief, compare } from "./plan.ts"
+import { brief } from "./plan.ts"
 import { main } from "./start.ts"
 
-test("profile selection deduplicates requests and excludes unrelated tools", () =>
-  Effect.runPromise(
-    Effect.gen(function* () {
-      yield* main(["--list", "--profile", "property, browser,property"])
-      const output = (yield* TestConsole.logLines).join("\n")
-      expect(output.match(/fast-check@/g)).toHaveLength(1)
-      expect(output).toContain("@playwright/test@")
-      expect(output).not.toContain("happy-dom@")
-      expect(Exit.isFailure(yield* Effect.exit(main(["--list", "--profile", "constructor"])))).toBe(true)
-    }).pipe(Effect.provide(TestConsole.layer))
-  ))
-
-test("discovery is independent of engineering profiles", () => {
+test("brief validates input and stays focused on outcomes", () => {
   expect(Exit.isFailure(Effect.runSyncExit(brief(" ")))).toBe(true)
+  expect(Exit.isFailure(Effect.runSyncExit(brief("Line 1\nLine 2")))).toBe(true)
   const text = Effect.runSync(brief("Demo"))
+  expect(text).toContain("# Demo")
   expect(text).toContain("## Outcomes")
-  expect(text).not.toContain("Candidate libraries")
-  for (const profile of Object.values(catalog)) {
-    expect(text).not.toContain(profile.choice)
-  }
-  expect(Exit.isFailure(Effect.runSyncExit(compare("existing", catalog)))).toBe(true)
+  expect(text).toContain("## First demo")
 })
+
+test("main reports guidance through Console when creating a brief", () =>
+  Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const previous = process.cwd()
+        const cwd = yield* Effect.acquireRelease(
+          Effect.tryPromise({
+            try: () => mkdtemp(join(tmpdir(), "factory-")),
+            catch: String
+          }),
+          (dir) =>
+            Effect.sync(() => process.chdir(previous)).pipe(
+              Effect.andThen(Effect.promise(() => rm(dir, { recursive: true, force: true })))
+            )
+        )
+        process.chdir(cwd)
+        yield* main(["--name", "Demo"])
+        const output = (yield* TestConsole.logLines).join("\n")
+        expect(output).toContain("Created PROJECT.md")
+        expect(Exit.isFailure(yield* Effect.exit(main(["--name", "Demo"])))).toBe(true)
+      }).pipe(Effect.provide(TestConsole.layer))
+    )
+  ))
 
 test("running the CLI twice preserves user edits", async () => {
   const cwd = await mkdtemp(join(tmpdir(), "factory-"))

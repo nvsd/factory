@@ -1,8 +1,0 @@
-id: no-test-sleep
-valid:
-  - 'await ready'
-  - 'yield* TestClock.adjust("1 second")'
-invalid:
-  - 'await Bun.sleep(100)'
-  - 'Bun.sleepSync(100)'
-  - 'await new Promise(resolve => setTimeout(resolve, 100))'

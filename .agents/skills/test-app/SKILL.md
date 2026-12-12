@@ -12,11 +12,11 @@ Identify the target from the user's request and the owning package. Reuse a heal
 The starter is a CLI. From the root after `bun install --frozen-lockfile` run:
 
 ```sh
-bun run profiles --profile property,browser
+bun run check
 bun test ./scripts/plan.test.ts -t "preserves user edits"
 ```
 
-The first prints two tool selections. The second starts the CLI twice in temporary storage and checks that the user's edited brief survives. The optional shared-state walkthrough uses real Chromium and intercepted requests. See [fixture choices](references/fixtures.md).
+The first verifies types, Oxlint (including `packages/oxlint-plugin`), formatting, Knip, markdown links and tests. The second starts the CLI twice in temporary storage and checks that the user's edited brief survives. The optional shared-state walkthrough uses real Chromium and intercepted requests. See [fixture choices](references/fixtures.md).
 
 ## First product workflow
 

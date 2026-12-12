@@ -1,27 +1,13 @@
-import { Console, Effect, Schema } from "effect"
-import { parseArgs } from "node:util"
+import { Console, Effect } from "effect"
 import { writeFile } from "node:fs/promises"
-import catalog from "../profiles.json"
-import { brief, compare, Profiles } from "./plan.ts"
+import { parseArgs } from "node:util"
+import { brief } from "./plan.ts"
 
 export const main = Effect.fnUntraced(function* (args: string[]) {
   const { values } = yield* Effect.try({
-    try: () =>
-      parseArgs({
-        args,
-        options: { name: { type: "string" }, profile: { type: "string" }, list: { type: "boolean" } }
-      }),
+    try: () => parseArgs({ args, options: { name: { type: "string" } } }),
     catch: String
   })
-  if (values.list) {
-    const profiles = yield* Schema.decodeEffect(Profiles)(catalog)
-    if (values.profile !== undefined) return yield* Console.log(yield* compare(values.profile, profiles))
-    for (const [key, entry] of Object.entries(profiles)) yield* Console.log(key.padEnd(12), entry.title)
-    return
-  }
-
-  if (values.profile !== undefined)
-    return yield* Effect.fail("Use bun run profiles --profile web,api to compare libraries.")
   const document = yield* brief(values.name)
   // Exclusive creation preserves an existing brief even if two agents start together.
   yield* Effect.tryPromise({
@@ -39,7 +25,7 @@ if (import.meta.main)
     main(Bun.argv.slice(2)).pipe(
       Effect.catch((error) =>
         Effect.sync(() => {
-          console.error(String(error))
+          console.error(error)
           process.exitCode = 1
         })
       )

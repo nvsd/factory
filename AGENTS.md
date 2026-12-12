@@ -17,7 +17,7 @@ Understand what the person should be able to do. Read PROJECT.md when present, t
 ## Engineering standards
 
 - Write application logic, scripts, workers, examples and tests in strict TypeScript with Effect. Keep browser logic in TypeScript modules. No handwritten JavaScript, including inline scripts and code strings.
-- Prefer Bun where supported. Use Electron for desktop apps. Third-party runtimes and native dependencies are fine. Get explicit direction before authoring custom code in another programming language.
+- Prefer Bun and Bun workspaces (`apps/*`, `packages/*`, root `workspaces.catalog`). Use the unified base stack in [Stack](docs/stack.md)—React, Vite, Tailwind v4, Base UI, Electron for desktop, Better Auth for identity (no Clerk), and no mobile for now. Third-party runtimes and native dependencies are fine. Get explicit direction before authoring custom code in another programming language.
 - Borrow maintained libraries and platform capabilities before building. Choose cutting-edge tools when they improve the outcome. Check current official docs for unfamiliar or changing technology.
 - Always consult the [installed Effect guidance](.agents/skills/effect/SKILL.md) for Effect work. Use Effect for orchestration, failures and resource lifetimes. Decode unknown input with Schema. Infer types where clear. Avoid `any` and casts that hide missing validation.
 - Keep the main path readable. Put platform quirks at the boundary, pure decisions in typed functions and related behavior together. Fix causes and remove obsolete paths.
@@ -32,7 +32,7 @@ Open the matching `.agents/skills/<name>/SKILL.md` when the task calls for it. R
 | Choose a library or service boundary | [Stack](docs/stack.md) and [engineering](docs/engineering.md) |
 | Diagnose a defect | `debugging` for cause, `debug-app` for this project's runtime |
 | Choose coverage or implement a test | `testing` for the decision, `unit-tests` for Bun and Effect techniques |
-| Verify visible behavior | `test-app` for local setup, then `browser-testing`, `component-tests`, `desktop-testing` or `mobile-testing` for the affected surface |
+| Verify visible behavior | `test-app` for local setup, then `browser-testing`, `component-tests` or `desktop-testing` for the affected surface |
 | Review interaction details | `accessibility`, `focus-states` or `rtl-development` |
 | Verify durability or delivery | `database-testing` or `multiplayer-testing` |
 | Check model quality or agent execution | `ai-evals` for model behavior, `agent-testing` for orchestration and lasting effects |

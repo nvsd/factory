@@ -1,75 +1,44 @@
-# Choose by situation
+# Base stack
 
-Use this guide only after defining the product. Run `bun run profiles` for the short list or `bun run profiles --profile web,api,shared` to print candidate libraries and proofs. Evaluate each option against the new product requirements. No vendor credentials or installations are required to plan.
+Factory uses one opinionated base stack on **Bun and Bun workspaces** (`apps/*`, `packages/*`) with shared versions pinned in root `package.json` (`workspaces.catalog`). Pull directly from the base stack instead of picking profiles. Reference shared packages with `"catalog:"` and remove anything the product never needs.
 
-**Default tooling** — Bun, strict TypeScript, Effect, bun:test, effect/testing, @effect/tsgo, type-aware Oxlint, Oxfmt, Knip and ast-grep. Use one lockfile per independent installation. Keep a single package until a second runtime or deployable creates a real boundary.
+## Runtime, workspaces and tooling
 
-## User surfaces
+- **Runtime & workspaces** — Bun (`bun@1.4.5`), Bun workspaces, one root `bun.lock`, strict TypeScript 7, Effect 4 (`effect`, `@effect/platform-node`, `@effect/sql-sqlite-bun`).
+- **Checks built in** — `@effect/tsgo` (Effect-aware typecheck), type-aware Oxlint (`effecttsgo`, React, Unicorn, and custom rules in [packages/oxlint-plugin](../packages/oxlint-plugin/UPSTREAM.md)), Oxfmt, Knip, `ast-grep`, `bun test`, and `effect/testing` (`TestClock`, `TestConsole`).
+- **Additional testing when needed** — `@playwright/test` for real browser workflows, `fast-check` for property/sequence tests, and `tinybench` for repeatable microbenchmarks.
+- **Upgrades** — When upgrading TypeScript, Oxlint or `oxlint-tsgolint`, check [Effect compiler compatibility](https://github.com/Effect-TS/tsgo#supported-package-versions).
 
-| If the product needs… | Start with | Change course when… |
+## Web and UI (`apps/web`)
+
+| Need | Base library | Notes |
 | --- | --- | --- |
-| Content, SEO or a public companion site | Astro and static HTML, React islands for active tools | Most navigation depends on signed-in client state. Use Vite + React or a full-stack router. |
-| Interactive web screens | React + Vite, CSS variables, Lucide, Base UI or shadcn components | Add TanStack Router for typed navigation, Query for server cache and Table for interactive grids. Each solves a different problem. |
-| Dense datasets | TanStack Table with server filtering and pagination | Profile rendering first. Add TanStack Virtual when visible rows dominate layout cost. |
-| Rich documents | Tiptap or ProseMirror | Add Yjs if two people must edit the same content concurrently. |
-| Native desktop integration | Electron with electron-vite and TypeScript for main, preload and renderer | Keep web-only projects free of desktop dependencies. |
-| Native mobile | Expo + React Native, secure storage for credentials | Prefer responsive web if browser capabilities cover the full flow. |
-| Voice and video | LiveKit client and server SDKs | Compare managed media cost against operating your own infrastructure at measured usage. |
+| Framework & build | `react`, `react-dom`, `vite`, `@vitejs/plugin-react`, `babel-plugin-react-compiler` | Let React Compiler handle memoization (`factory/no-manual-memo` and `factory/no-unreasoned-state-sync` enforce this). |
+| Styling & primitives | `tailwindcss` v4 (`@tailwindcss/vite`), `@base-ui/react`, `lucide-react` | Accessible primitives first; no native `title` tooltips (`factory/no-native-title-tooltip`). |
+| Routing & state | `@tanstack/react-router`, `@effect/atom-react`, `zustand` | Keep domain state in Effect atoms or stores; derive in render instead of synchronizing with `useEffect`. |
+| Lists, pacing & interaction | `@legendapp/list`, `@tanstack/react-pacer`, `@dnd-kit/core` | Virtualize large lists early; keep animations off continuous repaints. |
+| Rich editing | `@tiptap/core`, `@tiptap/react`, `@tiptap/starter-kit` | Add Yjs only when two people edit the same document concurrently. |
+| Terminals, diffs & file search | `libghostty-wasm`, `node-pty`, `@pierre/diffs`, `@pierre/trees`, `@ff-labs/fff-bun` | Pull in when building developer tools, editors or code views. |
+| Public marketing / content site | Astro | Static HTML with React islands only where interaction earns client JS. |
 
-### Desktop apps
+## Desktop (`apps/desktop`)
 
-Use Electron's [process model](https://www.electronjs.org/docs/latest/tutorial/process-model). Keep privileged operations in the main process. Expose narrow, typed actions through an isolated preload bridge. Validate IPC senders and decode payloads with Effect Schema at the receiving boundary. Keep the renderer sandboxed with Node integration disabled. Follow the [Electron security guide](https://www.electronjs.org/docs/latest/tutorial/security).
+- **Shell & packaging** — `electron`, `electron-vite`, `electron-builder`, `electron-updater`, `electron-store`, `@napi-rs/keyring`.
+- **Process boundary** — Follow Electron's [process model](https://www.electronjs.org/docs/latest/tutorial/process-model) and [security guide](https://www.electronjs.org/docs/latest/tutorial/security). Keep privileged operations in main, keep the renderer sandboxed with Node integration disabled, expose narrow typed actions through `contextBridge`, and validate IPC senders and payloads with Effect Schema in main.
+- **Runtime note** — Use Bun for development tooling and workspace management; the packaged desktop app runs on Electron's embedded runtimes, so verify native modules (`node-pty`, `@napi-rs/keyring`) against the packaged build.
 
-Use Bun for development tooling. The packaged app uses Electron's embedded runtimes. Check native module compatibility against the packaged build. Keep authored logic in TypeScript with Effect.
+Mobile is intentionally left out of the base stack for now; prefer responsive web unless a product explicitly requires native mobile.
 
-## Data, synchronization and infrastructure
+## Backend, auth, data and infrastructure (`apps/server`, `packages/*`)
 
-| Situation | Pick | Reason or constraint |
+| Situation | Base choice | Notes |
 | --- | --- | --- |
-| Small local utility | Bun APIs and bun:sqlite in a Bun process | SQL transactions and backups without a network service. Use a runtime-compatible driver in Electron. |
-| Relational app on Workers | D1 with SQL migrations, optionally Drizzle | Choose Postgres with Hyperdrive when cross-entity transactions, extensions or existing systems demand it. |
-| Ordered shared resource | On Workers, consider a SQLite Durable Object per collaboration boundary plus hibernating WebSockets | Co-locate writes with the owner. Define how a hot resource splits. |
-| Offline-first data | Local SQLite with an outbox for simple edits. Evaluate PowerSync or Electric for broad replication | Verify conflict rules, revocation and sync scope before committing. |
-| Blobs, exports, media | R2 plus authorized metadata in the system of record | Keep large payloads out of application rows. Treat signed URLs as temporary capabilities. |
-| Async delivery | Cloudflare Queues for retries, Workflows for durable multistep progress | Small synchronous actions can stay in a request. Consumers must tolerate duplicates. |
-| Identity | Better Auth or a managed identity service | Verify session revocation, tenant membership and account recovery before private data. |
-| Infrastructure | Alchemy for typed resources and stage separation. Wrangler for Worker development and dry runs | Evaluate alternatives when the product needs unsupported resources. |
-| Reliability | Structured events and correlation IDs. OpenTelemetry for distributed traces, Sentry for client errors | Scrub secrets and private data before export. |
-| Billing | Hosted Stripe Checkout and verified, deduplicated webhooks | Consider a merchant of record when tax operations dominate. |
-
-## AI and compute
-
-| Situation | Pick | Proof |
-| --- | --- | --- |
-| Single classification, extraction or completion | Gateway HTTP API plus Effect Schema for output | Malformed output fails safely. A single request needs no autonomous agent. |
-| Sessions, tools and delegation | Evaluate OpenCode with Effect. Verify runtime support for the tools the workflow needs | Restore a session, isolate tenants, deny unauthorized tools and test interrupted calls. |
-| Model choice | Cloudflare AI Gateway for Workers AI or Vercel AI Gateway for multi-provider routing | Verify the provider-specific ID in the current catalog. Compare candidate models on the same representative tasks. |
-| Isolated file workspace | Cloudflare Computer for file-oriented work, Dynamic Workers for isolated TypeScript bundles | Verify restore, permissions and cleanup. Confirm the execution capabilities the task requires. |
-| Native dependencies, browsers or full Linux | Compare Cloudflare Containers, Blaxel, E2B and Vercel Sandbox | Measure cold start, resume, network controls, idle cost and cleanup using the same task. |
-| Hosting generated apps | Static assets on R2 or platform assets, a Worker for routing, separate compute for dynamic workloads | Stop the builder and verify the published app still serves requests. |
-
-## Verification profiles
-
-Start with `bun test` and the services in `effect/testing`. For example, capture CLI output with TestConsole or advance scheduled work with TestClock. The `unused` and `structural` profiles describe built-in checks. Other verification profiles are optional.
-
-| Situation | Profile |
-| --- | --- |
-| Generated input sequences | `property` |
-| Whole browser workflows | `browser` |
-| DOM logic without layout | `dom` |
-| Real browser components | `component` |
-| Reusable integrated journeys | `scenarios`, `mobile-e2e` |
-| Unused code or recurring syntax mistakes | `unused`, `structural` |
-| Effect tests inside an existing Vitest suite | `effect-vitest` |
-| Microbenchmarks | `bench` |
-
-Run `bun run profiles --profile property,browser` to see packages and verification ideas. Versions in [the catalog](../profiles.json) reflect the last registry check. Confirm current releases and peer requirements before installing, especially for paired Vitest packages. When upgrading TypeScript, Oxlint or oxlint-tsgolint, check [Effect compiler compatibility](https://github.com/Effect-TS/tsgo#supported-package-versions).
-
-## Combinations
-
-- A landing page starts with `site`. Add a server only for the first action that needs one.
-- A shared planning tool starts with `web,api,shared`. Add `agent` if a reusable session or tool call is central.
-- A desktop records app starts with `desktop`. Add `files` for remote uploads. Use synthetic records to test reopening an edit.
-- A background worker can use `api,compute` without a client.
-
-Inspect the latest compatible releases and their upstream docs before installing. Document a surprising tradeoff near its owner. A library appearing here is an evaluation candidate.
+| Identity & sessions | **Better Auth** (`better-auth`) | Use Better Auth everywhere—no Clerk. Verify session revocation, tenant membership and account recovery before exposing private data. |
+| Local & embedded storage | `bun:sqlite` or `@effect/sql-sqlite-bun` + `drizzle-orm` / `drizzle-kit` | SQL transactions and backups without a network service. |
+| Relational cloud app | Cloudflare D1 with Drizzle, or Postgres (with Hyperdrive on Workers) | Choose Postgres when cross-entity transactions or extensions demand it. |
+| Ordered shared resource | SQLite Durable Object per collaboration boundary + hibernating WebSockets | Co-locate writes with the owner. Define how a hot resource splits. |
+| Blobs, exports & async work | Cloudflare R2, Queues, Workflows | Keep large payloads out of rows; consumers must tolerate duplicates. |
+| Infrastructure & observability | Alchemy, OpenTelemetry, Sentry | Scrub secrets and private data before export. |
+| Billing | Hosted Stripe Checkout + verified, deduplicated webhooks | Reconcile provider events against the ledger. |
+| AI & agents | Effect Schema over Gateway HTTP API; OpenCode Effect SDK for persistent sessions/tools; Cloudflare AI Gateway or Vercel AI Gateway | Isolate tenants, deny unauthorized tools and test interrupted calls. |
+| Realtime audio / video | LiveKit client and server SDKs | Mint short-lived room grants on a trusted server. |
