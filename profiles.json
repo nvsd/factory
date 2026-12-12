@@ -89,5 +89,90 @@
       "@cloudflare/computer"
     ],
     "proof": "Interrupt a job, restore the right workspace and verify isolation, cleanup and idle cost."
+  },
+  "property": {
+    "title": "Generated sequences and invariants",
+    "choice": "Use fast-check when order, retries or combinations can break an invariant. Compare against an independent model.",
+    "packages": [
+      "fast-check@4.11.0"
+    ],
+    "proof": "Replay a minimized counterexample by seed and path."
+  },
+  "browser": {
+    "title": "Real browser workflows",
+    "choice": "Use Playwright Test for integrated workflows across pages, reloads and independent contexts. Install the matching browser binaries separately.",
+    "packages": [
+      "@playwright/test@1.66.0"
+    ],
+    "proof": "Complete the task through the UI and reopen the result when persistence matters."
+  },
+  "dom": {
+    "title": "Isolated DOM behavior",
+    "choice": "Use happy-dom with bun:test for DOM logic that requires no browser layout or native input. Isolate globals between tests.",
+    "packages": [
+      "happy-dom@21.0.4"
+    ],
+    "proof": "Exercise both event handling and cleanup. Verify layout separately in a browser."
+  },
+  "component": {
+    "title": "Real browser component tests",
+    "choice": "Use Vitest Browser Mode with its Playwright provider when rendering or browser APIs matter at component scope.",
+    "packages": [
+      "vitest@5.1.2",
+      "@vitest/browser-playwright@5.1.2",
+      "playwright@1.66.0"
+    ],
+    "proof": "Mount the real component, exercise the interaction and confirm teardown."
+  },
+  "scenarios": {
+    "title": "Repeatable integrated web scenarios",
+    "choice": "Use e2e with its web adapter when an application needs repeatable journeys through multiple services.",
+    "packages": [
+      "e2e@0.26.1",
+      "@e2e-dev/web@0.17.2"
+    ],
+    "proof": "Run one scenario before and after a fix. Distinguish assertion failures from setup errors."
+  },
+  "mobile-e2e": {
+    "title": "Device and simulator journeys",
+    "choice": "Use e2e with its mobile adapter for native interactions. Check device support and cost before running.",
+    "packages": [
+      "e2e@0.26.1",
+      "@e2e-dev/mobile@0.13.1"
+    ],
+    "proof": "Complete a native workflow on the target device and verify recovery after backgrounding."
+  },
+  "unused": {
+    "title": "Unused code and dependencies",
+    "choice": "Use Knip as the number of entry points grows. Account for generated files and dynamic imports before removing code.",
+    "packages": [
+      "knip@6.55.0"
+    ],
+    "proof": "Confirm known entry points are reachable and investigate a genuinely unused export."
+  },
+  "structural": {
+    "title": "Recurring structural mistakes",
+    "choice": "Add an ast-grep rule when a recurring syntax pattern has no suitable Oxlint rule.",
+    "packages": [
+      "@ast-grep/cli@0.51.3"
+    ],
+    "proof": "Try one failing example and a similar valid case."
+  },
+  "effect-vitest": {
+    "title": "Effect integration for Vitest",
+    "choice": "Use the official integration in a Vitest suite. Match the installed Effect version. Bun tests can use effect/testing directly.",
+    "packages": [
+      "vitest@5.1.2",
+      "@effect/vitest@4.2.1"
+    ],
+    "proof": "Control time deterministically and verify that scoped resources close on failure."
+  },
+  "bench": {
+    "title": "Repeatable microbenchmarks",
+    "choice": "Use Tinybench to compare a measured hot path under Bun. Keep representative end-to-end timing separate.",
+    "packages": [
+      "tinybench@6.2.5"
+    ],
+    "proof": "Check equivalent results and compare repeated measurements under the same conditions."
   }
 }

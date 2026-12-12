@@ -4,16 +4,16 @@ import { writeFile } from "node:fs/promises"
 import catalog from "../profiles.json"
 import { brief, compare, Profiles } from "./plan.ts"
 
-const main = Effect.gen(function* () {
+export const main = Effect.fnUntraced(function* (args: string[]) {
   const { values } = yield* Effect.try({
     try: () => parseArgs({
-      args: Bun.argv.slice(2),
+      args,
       options: { name: { type: "string" }, profile: { type: "string" }, list: { type: "boolean" } }
     }),
     catch: String
   })
   if (values.list) {
-    const profiles = yield* Schema.decodeUnknownEffect(Profiles)(catalog)
+    const profiles = yield* Schema.decodeEffect(Profiles)(catalog)
     if (values.profile !== undefined) return yield* Console.log(yield* compare(values.profile, profiles))
     for (const [key, entry] of Object.entries(profiles)) yield* Console.log(key.padEnd(12), entry.title)
     return
@@ -31,7 +31,7 @@ const main = Effect.gen(function* () {
   yield* Console.log("Created PROJECT.md. Describe the first useful experience in your brief.")
 })
 
-await Effect.runPromise(main.pipe(Effect.catch(error => Effect.sync(() => {
+if (import.meta.main) await Effect.runPromise(main(Bun.argv.slice(2)).pipe(Effect.catch(error => Effect.sync(() => {
   console.error(String(error))
   process.exitCode = 1
 }))))

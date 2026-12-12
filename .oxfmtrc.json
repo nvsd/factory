@@ -1,1 +1,10 @@
-{"semi":false,"printWidth":110,"trailingComma":"none"}
+{
+  "semi": false,
+  "printWidth": 110,
+  "trailingComma": "none",
+  "ignorePatterns": [
+    "examples/shared-state/**",
+    "dist/**",
+    "coverage/**"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "ignorePatterns": [
+    "examples/shared-state/**",
+    "dist/**",
+    "coverage/**"
+  ]
+}

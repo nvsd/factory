@@ -5,14 +5,22 @@
   "scripts": {
     "start": "bun scripts/start.ts",
     "profiles": "bun scripts/start.ts --list",
-    "check": "tsc --noEmit && bun scripts/check.ts && bun test ./scripts",
-    "test": "bun test"
+    "typecheck": "effect-tsgo tsc --noEmit",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt --write \"**/*.{ts,tsx}\"",
+    "format:check": "oxfmt --check \"**/*.{ts,tsx}\"",
+    "test": "bun test",
+    "check": "bun run typecheck && bun run lint && bun run format:check && bun scripts/check.ts && bun test"
   },
   "dependencies": {
     "effect": "4.2.1"
   },
   "devDependencies": {
+    "@effect/tsgo": "0.77.1",
     "@types/bun": "1.4.5",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "typescript": "7.0.2"
-  }
+  },
+  "packageManager": "bun@1.4.5"
 }

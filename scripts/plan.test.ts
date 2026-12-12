@@ -1,19 +1,25 @@
 import { Effect, Exit } from "effect"
+import { TestConsole } from "effect/testing"
 import { expect, test } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import catalog from "../profiles.json"
 import { brief, compare } from "./plan.ts"
+import { main } from "./start.ts"
 
-test("profiles compose once and reject unknown choices", () => {
-  const result = Effect.runSync(compare("web, shared,web", catalog))
-  expect(result.split("### ").length).toBe(3)
-  expect(result).toContain(catalog.shared.proof)
-  expect(Exit.isFailure(Effect.runSyncExit(compare("constructor", catalog)))).toBe(true)
-  expect(Exit.isFailure(Effect.runSyncExit(brief(" ")))).toBe(true)
-})
+test("profile selection deduplicates requests and excludes unrelated tools", () =>
+  Effect.runPromise(Effect.gen(function* () {
+    yield* main(["--list", "--profile", "property, browser,property"])
+    const output = (yield* TestConsole.logLines).join("\n")
+    expect(output.match(/fast-check@/g)).toHaveLength(1)
+    expect(output).toContain("@playwright/test@")
+    expect(output).not.toContain("happy-dom@")
+    expect(Exit.isFailure(yield* Effect.exit(main(["--list", "--profile", "constructor"])))).toBe(true)
+  }).pipe(Effect.provide(TestConsole.layer))))
+
 test("discovery is independent of engineering profiles", () => {
+  expect(Exit.isFailure(Effect.runSyncExit(brief(" ")))).toBe(true)
   const text = Effect.runSync(brief("Demo"))
   expect(text).toContain("## Outcomes")
   expect(text).not.toContain("Candidate libraries")
