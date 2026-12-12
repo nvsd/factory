@@ -14,13 +14,22 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: |
-          bun run lint:types || true
-          bun run test:rules || true
-          bun run knip || true
-          bun run lint:patterns || true
-          printf 'const input = 0 as unknown as string\n' > probe.tsx
-          printf 'await Bun.sleep(20)\n' > probe.test.ts
-          bun run lint:patterns || true
-          bun run effect-tsgo oxlint --help | grep -E "diff|changed|disable-directive|inline-config" || true
-          git restore --worktree -- package.json
+          bun run format
+          echo BEGIN_CHANGED
+          cat scripts/lint-changed.ts
+          echo END_CHANGED
           bun run check
+          bun run lint:changed
+      - if: always()
+        run: |
+          printf 'export const item = 0 as unknown as string\n' > "untracked probe.ts"
+          printf 'export const check = () => Bun.sleep(10)\n' > probe.test.tsx
+          printf 'export const node = <span>{0 as unknown as string}</span>\n' > probe.tsx
+          bun run lint:patterns || true
+          bun run lint:changed || true
+          printf 'export function check() { Promise.resolve(1) }\n' > "untracked probe.ts"
+          bun run lint:types || true
+          printf 'import { Effect } from "effect"\nexport const result = Effect.sync(() => Promise.resolve(1))\n' > "untracked probe.ts"
+          bun run lint:types || true
+          printf 'import "missing-dependency"\nimport "./missing-file"\n' >> scripts/start.ts
+          bun run knip || true

@@ -11,6 +11,7 @@
   ],
   "ignoreDependencies": [
     "@effect/language-service",
-    "oxlint-tsgolint"
+    "oxlint-tsgolint",
+    "oxlint"
   ]
 }
