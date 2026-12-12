@@ -2,7 +2,7 @@
 
 Use this guide only after defining the product. Run `bun run profiles` for the short list or `bun run profiles --profile web,api,shared` to print candidate libraries and proofs. Evaluate each option against the new product requirements. No vendor credentials or installations are required to plan.
 
-**Default tooling** — Bun, strict TypeScript, Effect and bun:test. Add Oxlint and Oxfmt when useful. Add Playwright for browser workflows. Use one lockfile per independent installation. Keep a single package until a second runtime or deployable creates a real boundary.
+**Default tooling** — Bun, strict TypeScript, Effect, bun:test, effect/testing, @effect/tsgo, Oxlint and Oxfmt. Use one lockfile per independent installation. Keep a single package until a second runtime or deployable creates a real boundary.
 
 ## User surfaces
 
@@ -41,6 +41,23 @@ Use this guide only after defining the product. Run `bun run profiles` for the s
 | Isolated file workspace | Cloudflare Computer for file-oriented work, Dynamic Workers for isolated TypeScript bundles | Verify restore, permissions and cleanup. Confirm the execution capabilities the task requires. |
 | Native dependencies, browsers or full Linux | Compare Cloudflare Containers, Blaxel, E2B and Vercel Sandbox | Measure cold start, resume, network controls, idle cost and cleanup using the same task. |
 | Hosting generated apps | Static assets on R2 or platform assets, a Worker for routing, separate compute for dynamic workloads | Stop the builder and verify the published app still serves requests. |
+
+## Verification profiles
+
+Start with `bun test` and the services in `effect/testing`. For example, capture CLI output with TestConsole or advance scheduled work with TestClock. Add one of these profiles when the behavior needs more.
+
+| Situation | Profile |
+| --- | --- |
+| Generated input sequences | `property` |
+| Whole browser workflows | `browser` |
+| DOM logic without layout | `dom` |
+| Real browser components | `component` |
+| Reusable integrated journeys | `scenarios`, `mobile-e2e` |
+| Unused code or recurring syntax mistakes | `unused`, `structural` |
+| Effect tests inside an existing Vitest suite | `effect-vitest` |
+| Microbenchmarks | `bench` |
+
+Run `bun run profiles --profile property,browser` to see packages and verification ideas. Versions in [the catalog](../profiles.json) reflect the last registry check. Confirm current releases and peer requirements before installing, especially for paired Vitest packages. When upgrading TypeScript, check [Effect compiler compatibility](https://github.com/Effect-TS/tsgo#supported-package-versions).
 
 ## Combinations
 

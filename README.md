@@ -6,7 +6,7 @@ Use this repository as a template. Give your agent [the setup prompt](SETUP.md) 
 
 ## Start manually
 
-With [Bun](https://bun.sh) installed, run these from your new copy. Install the locked Effect and TypeScript dependencies once. No credentials needed.
+With [Bun](https://bun.sh) installed, run these from your new copy. Install the locked toolchain once. No credentials needed.
 
 ```sh
 bun install --frozen-lockfile
@@ -14,7 +14,7 @@ bun run start --name "Field Notes"
 bun run profiles --profile web,api,shared
 ```
 
-The first command creates PROJECT.md once and protects existing edits. The second suggests libraries without installing them. Run `bun run profiles` to see all choices.
+`start` creates PROJECT.md once and protects existing edits. `profiles` suggests libraries without installing them. Run `bun run profiles` to see all choices.
 
 ## Find guidance
 
@@ -22,8 +22,14 @@ The first command creates PROJECT.md once and protects existing edits. The secon
 - [Product and milestones](docs/product.md), [design](docs/design.md) and [economics](docs/business.md)
 - [Library choices](docs/stack.md), [engineering](docs/engineering.md) and [testing](docs/testing.md)
 
-## Maintainers
+## Check your work
 
-`bun run check` type-checks the starter, validates the library profiles and runs the planner tests. `bun test` discovers tests across the repository except the [optional shared-state example](examples/shared-state/GUIDE.md), which installs and runs separately. Replace the template check with your product's checks as it takes shape. The included workflow runs only `bun run check`.
+`bun run check` runs strict TypeScript with Effect diagnostics, Oxlint, Oxfmt in check mode, profile validation and Bun tests. The same command runs in CI. It leaves source files untouched.
+
+- Run `bun test` or pass a test file for quick feedback. Use `effect/testing` for controlled services. See the [CLI test](scripts/plan.test.ts).
+- Run `bun run format` to format TypeScript source. Run `bun run typecheck`, `bun run lint` or `bun run format:check` individually to investigate a failure.
+- Explore optional testing tools with `bun run profiles --profile property,browser`. Install only the packages the workflow needs.
+
+The [shared-state example](examples/shared-state/GUIDE.md) has an independent install and checks. Root checks skip it.
 
 Use the [optional comparison exercise](docs/experiments.md) when changing agent guidance.

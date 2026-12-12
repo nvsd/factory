@@ -29,7 +29,7 @@ Consider the return path. Can someone cancel, undo, resume or recover where appr
 - For a bug, reproduce the user's failure first when practical. Check the same behavior after the fix. Setup failures are inconclusive.
 - For visible changes, use the actual client. Walk the workflow with realistic input, inspect the result and refine rough edges. Open or use generated artifacts.
 - When a check disagrees with the request, establish the intended behavior independently before changing the check. Preserve acceptance criteria.
-- Run focused tests and relevant package checks. Discover commands from the owning package. Keep routine checks local and non-billable.
+- Use focused Bun tests and controlled services from `effect/testing` where helpful. Run `bun run check` for the starter and the relevant checks in any independent package. Keep routine checks local and non-billable.
 - Keep a permanent test for a consequential regression existing safeguards miss. Temporary evidence is fine.
 
 Report what changed, what you observed, what was simulated and any meaningful uncertainty. Keep handoffs and tracker updates proportional to the task.

@@ -14,12 +14,6 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: |
-          bun run format
-          for src in scripts/*.ts; do
-            echo "BEGIN_FILE $src"
-            cat "$src"
-            echo END_FILE
-          done
           bun run check
           bun run profiles --profile property,browser,effect-vitest
           bun run start --name "Factory Smoke"
