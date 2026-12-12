@@ -18,10 +18,10 @@ A short recording, temporary script, trace or direct observation can be enough. 
 
 ## Keeping a test
 
-Following [OpenCode](https://github.com/anomalyco/opencode/blob/c542d43e5a345dab54128787c1b1b706686704b4/packages/app/AGENTS.md#L210-L220) and [T3 Code](https://github.com/pingdotgg/t3code/blob/e74fe0786b693dda1ce0a32ffafecd62f2f7499c/docs/internals/15_testing.md), ask which observable behavior matters, what credible regression breaks it and why existing safeguards miss it.
+Ask which observable behavior matters, what credible regression breaks it and why existing safeguards miss it.
 
 Keep coverage for consequential gaps. Examples include lost work, broken common workflows, permissions, incorrect charges, stuck runs and protocol incompatibility. Extend an existing case at the cheapest boundary that actually observes the failure. Delete temporary reproductions once they have served their purpose.
 
-Exact text matters for wire formats and user-required copy. For a model's recommendation, check the meaning. For async work, await a committed event or visible result. Avoid arbitrary sleeps, implementation call sequences and test-only production switches.
+Exact text matters for wire formats and user-required copy. For a model's recommendation, check the meaning. For async work, await a committed event or visible result. Control time for scheduled behavior and isolate mutable state per test. Avoid arbitrary sleeps, implementation call sequences and test-only production switches.
 
 For expensive suites, scope local checks to changed packages. Add a scenario runner only when rerunning the same journeys saves time. Keep live and billable checks explicit.

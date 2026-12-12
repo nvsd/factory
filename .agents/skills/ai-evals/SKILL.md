@@ -5,14 +5,14 @@ description: Evaluate model behavior, instructions, tool use and generated artif
 
 # Evaluate the capability
 
-Use the production instructions and schemas. Start with a sanitized failing task and an ordinary control that should continue working. Run a baseline and candidate on the same model and settings. Repeat variable cases and inspect failures. Keep paid runs explicit and separate from offline checks.
+Identify the production instructions, schemas and model settings that actually reach the model. Use those inputs directly. Consult [case design](https://github.com/pingdotgg/t3code/blob/main/evals/README.md#rules-for-cases) for reproductions, controls and repeated trials. Choose the evaluator by the user's goal.
 
-| Claim | Observation |
+| Claim | Independent observation |
 | --- | --- |
-| Remembers a decision | Correct fact across turns, allowing paraphrases |
-| Generates a working tool | Run the artifact on unseen inputs |
-| Uses a tool safely | Authorized lasting effect, including after retry |
-| Follows a format | Parse and validate required fields |
-| Improves a subjective answer | Blind comparison against the same criteria |
+| Remembers a fact | Accept a paraphrase and reject a plausible wrong answer |
+| Generates a usable artifact | Open it and exercise its intended use with unseen inputs |
+| Calls a tool reliably | Inspect the lasting effect after retry |
+| Follows a format | Parse and validate the required fields |
+| Improves a subjective answer | Compare blinded samples using the same criteria |
 
-Keep expected outcomes independent of the model. Exact bytes matter only for exact outputs. Track cost and latency when comparing gateways. Distinguish replay from live inference. See [T3's evals](https://github.com/pingdotgg/t3code/tree/e74fe0786b693dda1ce0a32ffafecd62f2f7499c/evals) and the [Factory comparison](../../../docs/experiments.md).
+If an evaluator changes, rerun known good and bad outputs against it. A model fix should still distinguish the original failure from valid alternatives. Report trial counts and variation. Keep live calls authorized and separate from offline replay.

@@ -29,7 +29,7 @@
   },
   "mobile": {
     "title": "Native mobile",
-    "choice": "Expo and React Native. Share the command contract and server. Keep navigation, secure storage and device permissions native.",
+    "choice": "Expo and React Native. Share contracts where clients use the same service. Keep navigation, secure storage and device permissions native.",
     "packages": [
       "expo",
       "react-native",
@@ -47,7 +47,7 @@
   },
   "shared": {
     "title": "Multiplayer or synchronized state",
-    "choice": "Workers route to a SQLite Durable Object per collaboration boundary. Use WebSockets for updates. Add Yjs only for concurrent editing of the same document.",
+    "choice": "On Workers, consider a SQLite Durable Object per collaboration boundary. Use WebSockets for updates. Add Yjs only for concurrent editing of the same document.",
     "packages": [
       "@cloudflare/workers-types",
       "wrangler",
@@ -58,16 +58,16 @@
   },
   "agent": {
     "title": "Long-running or tool-using AI",
-    "choice": "Use OpenCode through its Effect SDK. Scope sessions by tenant, conversation and role. Route models through Cloudflare AI Gateway or Vercel AI Gateway.",
+    "choice": "Evaluate OpenCode with Effect for persistent sessions or tools. Check runtime compatibility. Consider Cloudflare AI Gateway or Vercel AI Gateway for routing.",
     "packages": [
       "effect",
       "@opencode/sdk"
     ],
-    "proof": "Replay an accepted turn, check one usage reservation and verify a second tenant sees no context."
+    "proof": "Interrupt and resume a task. Verify the intended result and check that retries do not duplicate external effects."
   },
   "voice": {
     "title": "Realtime audio",
-    "choice": "LiveKit for media transport. Mint short-lived room grants on a trusted server. Keep the room mounted across navigation.",
+    "choice": "LiveKit for media transport. Mint short-lived room grants on a trusted server. Preserve a call across navigation if the experience requires it.",
     "packages": [
       "livekit-client",
       "livekit-server-sdk"

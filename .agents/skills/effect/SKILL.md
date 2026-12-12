@@ -3,10 +3,10 @@ name: effect
 description: Use version-matched Effect APIs for typed failures, orchestration and resource lifetime.
 ---
 
-# Effect
+# Find the installed API
 
-Read `node_modules/effect/AGENTS.md` first. Identify the installed version with `bun pm ls --all` and the lockfile. Read the matching official [Effect documentation](https://effect.website/docs/), installed declarations and relevant package AGENTS.md or ai-docs when available. For prereleases consult the corresponding upstream revision. Avoid mixing major versions.
+Resolve `effect` from the package being changed. Check the lockfile or `bun pm ls --all` for its version, including any workspace override.
 
-Keep pure decisions simple. Decode unknown values at the edge. Use `Effect.gen` inline, `Effect.fnUntraced` for reusable generators and `Effect.fn` for named spans. Use tagged errors for recoverable failures. Use Effect.gen for dependent operations and scoped acquisition for resources. Provide dependencies at the runtime boundary.
+Read the installed package's `AGENTS.md` and the relevant section of its bundled docs. Follow its links to examples and declarations for the operation at hand. If missing, use [the official source](https://github.com/Effect-TS/effect) at the matching release. Check that examples from [the website](https://effect.website/docs/) target the same major version.
 
-For example, interrupt a running stream and observe that its subscription closes and queued work stops. Use a controlled signal or test clock instead of racing a timer. Exercise real storage when the claim concerns transactions.
+When changing resource lifetime, follow acquisition through interruption and release. Verify cleanup by observing the resource. For instance, after cancelling a stream, confirm the subscription closes.

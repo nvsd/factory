@@ -3,10 +3,12 @@ name: browser-testing
 description: Exercise integrated browser workflows and debug visible regressions.
 ---
 
-# Walk the actual flow
+# Choose what runs for real
 
-Use the running app with disposable data. Start at the normal entry point when discovery matters. Try a fresh input and follow through to the useful result. If the product promises persistence, reopen it. For shared state use independent browser contexts.
+Start from the user's normal entry point when discovery or navigation matters. Otherwise reach the affected state directly with disposable data. Change the input from the demonstration and inspect the result a user would rely on.
 
-With [Playwright](https://playwright.dev/docs/best-practices), use role or label locators and retrying assertions on visible results. For example, after saving a new title, reload and locate the heading by that title. Avoid pauses and fragile CSS selectors.
+- For layout and interaction, use the actual client. Capture the relevant state for visual changes and the transition for motion.
+- For persistence, reopen the saved result through the real read path. For shared state, observe the result from another independent client.
+- For provider behavior, identify the last real boundary. An intercepted response can demonstrate client recovery while leaving transport and storage unverified.
 
-Use replay for predictable UI events. State which boundary was simulated. Intercepting the save request can't establish database persistence. Capture the affected state when appearance matters. Keep a browser test only when a cheaper layer misses a consequential regression.
+When automating, consult Playwright's [locators](https://playwright.dev/docs/locators), [actionability](https://playwright.dev/docs/actionability), [assertions](https://playwright.dev/docs/test-assertions) and [isolation](https://playwright.dev/docs/browser-contexts) as needed. For timing bugs, see [state-based waits](https://github.com/anomalyco/opencode/blob/dev/.opencode/skills/app-e2e-tests/SKILL.md#wait-for-state-not-time-races-ci-found). For paired before and after runs, see [scenario design](https://github.com/pingdotgg/t3code/blob/main/docs/internals/15_testing.md#scenarios).

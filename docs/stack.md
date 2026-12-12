@@ -2,7 +2,7 @@
 
 Use this guide only after defining the product. Run `bun run profiles` for the short list or `bun run profiles --profile web,api,shared` to print candidate libraries and proofs. Evaluate each option against the new product requirements. No vendor credentials or installations are required to plan.
 
-**Default tooling** — Bun, strict TypeScript, Effect and bun:test. Add Oxlint and Oxfmt when useful. Add Playwright for browser workflows. Use one lockfile. Keep a single package until a second runtime or deployable creates a real boundary.
+**Default tooling** — Bun, strict TypeScript, Effect and bun:test. Add Oxlint and Oxfmt when useful. Add Playwright for browser workflows. Use one lockfile per independent installation. Keep a single package until a second runtime or deployable creates a real boundary.
 
 ## User surfaces
 
@@ -22,7 +22,7 @@ Use this guide only after defining the product. Run `bun run profiles` for the s
 | --- | --- | --- |
 | Small local utility | Bun APIs and bun:sqlite in a Bun process | SQL transactions and backups without a network service. Use a runtime-compatible driver in Electron. |
 | Relational app on Workers | D1 with SQL migrations, optionally Drizzle | Choose Postgres with Hyperdrive when cross-entity transactions, extensions or existing systems demand it. |
-| Ordered shared resource | SQLite Durable Object per room, document or tenant plus hibernating WebSockets | Co-locate writes with the owner. Define how a hot resource splits. |
+| Ordered shared resource | On Workers, consider a SQLite Durable Object per collaboration boundary plus hibernating WebSockets | Co-locate writes with the owner. Define how a hot resource splits. |
 | Offline-first data | Local SQLite with an outbox for simple edits. Evaluate PowerSync or Electric for broad replication | Verify conflict rules, revocation and sync scope before committing. |
 | Blobs, exports, media | R2 plus authorized metadata in the system of record | Keep large payloads out of application rows. Treat signed URLs as temporary capabilities. |
 | Async delivery | Cloudflare Queues for retries, Workflows for durable multistep progress | Small synchronous actions can stay in a request. Consumers must tolerate duplicates. |
@@ -36,8 +36,8 @@ Use this guide only after defining the product. Run `bun run profiles` for the s
 | Situation | Pick | Proof |
 | --- | --- | --- |
 | Single classification, extraction or completion | Gateway HTTP API plus Effect Schema for output | Malformed output fails safely. A single request needs no autonomous agent. |
-| Sessions, tools and delegation | OpenCode Effect SDK. Workerd adapter on Workers, trusted local CLI for developer tasks | Restore a session, isolate tenants, deny unauthorized tools and test interrupted calls. |
-| Model choice | Cloudflare AI Gateway for Workers AI or Vercel AI Gateway for multi-provider routing | Verify the provider-specific ID in the current catalog. Compare DeepSeek Flash against another model on the same private evaluation set. |
+| Sessions, tools and delegation | Evaluate OpenCode with Effect. Verify runtime support for the tools the workflow needs | Restore a session, isolate tenants, deny unauthorized tools and test interrupted calls. |
+| Model choice | Cloudflare AI Gateway for Workers AI or Vercel AI Gateway for multi-provider routing | Verify the provider-specific ID in the current catalog. Compare candidate models on the same representative tasks. |
 | Isolated file workspace | Cloudflare Computer for file-oriented work, Dynamic Workers for isolated TypeScript bundles | Verify restore, permissions and cleanup. Confirm the execution capabilities the task requires. |
 | Native dependencies, browsers or full Linux | Compare Cloudflare Containers, Blaxel, E2B and Vercel Sandbox | Measure cold start, resume, network controls, idle cost and cleanup using the same task. |
 | Hosting generated apps | Static assets on R2 or platform assets, a Worker for routing, separate compute for dynamic workloads | Stop the builder and verify the published app still serves requests. |
