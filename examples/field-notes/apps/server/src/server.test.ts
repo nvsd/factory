@@ -323,6 +323,7 @@ it.effect(
         title: fc.constantFrom("Alpha", "Beta", "  Gamma  ")
       })
 
+      // oxlint-disable-next-line factory/no-effect-run-in-modules -- bridges Effect context into fast-check fc.asyncProperty callback
       const runPromise = Effect.runPromiseWith(yield* Effect.context())
       let runIndex = 0
       yield* Effect.promise(() =>

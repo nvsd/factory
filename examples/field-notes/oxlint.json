@@ -13,9 +13,28 @@
       ],
       "rules": {
         "factory/prefer-effect-fn": "off",
+        "factory/no-node-globals-in-runtime": "off",
         "effecttsgo/effect-fn-opportunity": "off",
         "effecttsgo/node-builtin-import": "off",
         "effecttsgo/strict-effect-provide": "off"
+      }
+    },
+    {
+      "files": [
+        "eval/**",
+        "apps/desktop/src/main/index.ts"
+      ],
+      "rules": {
+        "factory/no-effect-run-in-modules": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/desktop/**",
+        "**/benchmark.ts"
+      ],
+      "rules": {
+        "factory/no-node-globals-in-runtime": "off"
       }
     },
     {
