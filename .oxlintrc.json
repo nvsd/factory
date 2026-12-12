@@ -160,14 +160,20 @@
     "effecttsgo/promise-all-in-effect": "error",
     "effecttsgo/promise-in-effect-success": "error",
     "effecttsgo/scope-in-layer-effect": "error",
+    "factory/no-effect-run-in-modules": "error",
     "factory/no-hookless-use-function": "error",
     "factory/no-inline-schema-compile": "error",
     "factory/no-low-value-comments": "error",
+    "factory/no-manual-effect-error-tag": "error",
     "factory/no-manual-memo": "error",
+    "factory/no-manual-tag-comparison": "error",
+    "factory/no-manual-tagged-construction": "error",
     "factory/no-mock-soup-in-tests": "error",
     "factory/no-native-title-tooltip": "error",
+    "factory/no-node-globals-in-runtime": "error",
     "factory/no-polling-loop-in-tests": "error",
     "factory/no-real-time-wait-in-tests": "error",
+    "factory/no-service-constructor-imports": "error",
     "factory/no-test-in-loop": "error",
     "factory/no-test-timeout-or-unreasoned-skip": "error",
     "factory/no-unbounded-retry": "error",
@@ -175,6 +181,7 @@
     "factory/no-wall-clock-in-tests": "error",
     "factory/prefer-catch-tags": "error",
     "factory/prefer-effect-fn": "error",
+    "factory/prefer-effect-match": "error",
     "factory/prefer-redacted-config": "error",
     "factory/require-error-cause": "error",
     "factory/require-suppression-reason": "error"
@@ -187,9 +194,31 @@
       ],
       "rules": {
         "factory/prefer-effect-fn": "off",
+        "factory/no-node-globals-in-runtime": "off",
         "effecttsgo/effect-fn-opportunity": "off",
         "effecttsgo/node-builtin-import": "off",
         "effecttsgo/strict-effect-provide": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/**",
+        "**/cli.ts",
+        "**/worker.ts",
+        "**/main.tsx"
+      ],
+      "rules": {
+        "factory/no-effect-run-in-modules": "off"
+      }
+    },
+    {
+      "files": [
+        "**/cli.ts",
+        "**/*.config.ts",
+        "infra/**"
+      ],
+      "rules": {
+        "factory/no-node-globals-in-runtime": "off"
       }
     },
     {

@@ -105,3 +105,112 @@ it("require-suppression-reason and no-unreasoned-state-sync work together", asyn
   )
   expect(reasonedDisable.exitCode).toBe(0)
 })
+
+it("no-effect-run-in-modules catches Effect.runPromise and ManagedRuntime.make", async () => {
+  const inService = await runRule(
+    "factory/no-effect-run-in-modules",
+    "service.ts",
+    "export const go = () => Effect.runPromise(Effect.succeed(1))\n"
+  )
+  expect(inService.exitCode).not.toBe(0)
+  expect(inService.output).toContain("factory(no-effect-run-in-modules)")
+
+  const inTest = await runRule(
+    "factory/no-effect-run-in-modules",
+    "service.test.ts",
+    "const rt = ManagedRuntime.make(Layer.empty)\n"
+  )
+  expect(inTest.exitCode).not.toBe(0)
+  expect(inTest.output).toContain("@effect/vitest")
+
+  const clean = await runRule(
+    "factory/no-effect-run-in-modules",
+    "service.ts",
+    "export const go = Effect.succeed(1)\n"
+  )
+  expect(clean.exitCode).toBe(0)
+})
+
+it("no-manual-tag-comparison catches ._tag === and switch (x._tag)", async () => {
+  const eqCheck = await runRule(
+    "factory/no-manual-tag-comparison",
+    "handler.ts",
+    'export const isNotFound = (err: { _tag: string }) => err._tag === "NotFoundError"\n'
+  )
+  expect(eqCheck.exitCode).not.toBe(0)
+  expect(eqCheck.output).toContain("factory(no-manual-tag-comparison)")
+
+  const swCheck = await runRule(
+    "factory/no-manual-tag-comparison",
+    "handler.ts",
+    'export const label = (err: { _tag: string }) => { switch (err._tag) { default: return "" } }\n'
+  )
+  expect(swCheck.exitCode).not.toBe(0)
+  expect(swCheck.output).toContain("factory(no-manual-tag-comparison)")
+})
+
+it("no-node-globals-in-runtime catches Buffer and process access", async () => {
+  const buf = await runRule(
+    "factory/no-node-globals-in-runtime",
+    "codec.ts",
+    'export const b64 = (s: string) => Buffer.from(s).toString("base64")\n'
+  )
+  expect(buf.exitCode).not.toBe(0)
+  expect(buf.output).toContain("factory(no-node-globals-in-runtime)")
+
+  const proc = await runRule(
+    "factory/no-node-globals-in-runtime",
+    "config.ts",
+    "export const key = process.env.API_KEY\n"
+  )
+  expect(proc.exitCode).not.toBe(0)
+  expect(proc.output).toContain("factory(no-node-globals-in-runtime)")
+
+  const clean = await runRule(
+    "factory/no-node-globals-in-runtime",
+    "codec.ts",
+    "export const enc = (s: string) => new TextEncoder().encode(s)\n"
+  )
+  expect(clean.exitCode).toBe(0)
+})
+
+it("anti-slop-effect rules catch manual error tags, tagged construction, service constructors, and chained ternaries", async () => {
+  const errTag = await runRule(
+    "factory/no-manual-effect-error-tag",
+    "handler.ts",
+    'Effect.catchAll(eff, (e: { _tag: string }) => e._tag === "NotFound" ? Effect.void : Effect.fail(e))\n'
+  )
+  expect(errTag.exitCode).not.toBe(0)
+  expect(errTag.output).toContain("factory(no-manual-effect-error-tag)")
+
+  const manualObj = await runRule(
+    "factory/no-manual-tagged-construction",
+    "handler.ts",
+    'export const e = { _tag: "NotFoundError", id: "1" }\n'
+  )
+  expect(manualObj.exitCode).not.toBe(0)
+  expect(manualObj.output).toContain("factory(no-manual-tagged-construction)")
+
+  const matchPatternOk = await runRule(
+    "factory/no-manual-tagged-construction",
+    "handler.ts",
+    'export const m = Match.when({ _tag: "Ok" }, () => 1)\n'
+  )
+  expect(matchPatternOk.exitCode).toBe(0)
+
+  const svcCtor = await runRule(
+    "factory/no-service-constructor-imports",
+    "handler.ts",
+    'import { makeBillingService } from "./billing.ts"\nexport const s = makeBillingService\n'
+  )
+  expect(svcCtor.exitCode).not.toBe(0)
+  expect(svcCtor.output).toContain("factory(no-service-constructor-imports)")
+
+  const chainedTernary = await runRule(
+    "factory/prefer-effect-match",
+    "handler.ts",
+    'export const label = (s: string) => s === "a" ? 1 : s === "b" ? 2 : 3\n'
+  )
+  expect(chainedTernary.exitCode).not.toBe(0)
+  expect(chainedTernary.output).toContain("factory(prefer-effect-match)")
+})

@@ -64,12 +64,12 @@ export default defineRule({
           if (parent.kind !== "method") return
         } else if (parent.type === "Property") {
           if (parent.kind !== "init") return
-          const name =
-            parent.key.type === "Identifier"
-              ? parent.key.name
-              : parent.key.type === "Literal"
-                ? parent.key.value
-                : undefined
+          let name: unknown
+          if (parent.key.type === "Identifier") {
+            name = parent.key.name
+          } else if (parent.key.type === "Literal") {
+            name = parent.key.value
+          }
           const call = parent.parent.parent
           if (call?.type === "CallExpression") {
             let callee = call.callee
