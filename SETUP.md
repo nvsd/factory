@@ -13,7 +13,7 @@ Use supplied references only for outcomes and features. Treat them as read-only 
 
 Create or refine a concise PROJECT.md describing the ideal experience, constraints and first useful workflow. Preserve existing decisions. Add FEATURES.md if an inventory helps. Separate observations and explicit requests from proposals. Call out important unknowns and challenge weak assumptions.
 
-Choose the smallest complete experience with one compelling distinction. Ask only questions that change the result. For discovery only, stop at the brief. For a build, continue now. Apply “Simplify the project copy” in SETUP.md to this derived project, build on Bun workspaces and the base stack in docs/stack.md (strict TypeScript, Effect, React, Electron for desktop, Better Auth for identity), then exercise the product and improve rough edges. Keep Factory itself complete.
+Choose the smallest complete experience with one compelling distinction. Ask only questions that change the result. For discovery only, stop at the brief. For a build, continue now. Apply “Simplify the project copy” in SETUP.md to this derived project, build on Bun workspaces and the base stack in docs/stack.md (strict TypeScript, Effect, React, TanStack Router/DB, Electron for desktop, Better Auth, Cloudflare via the `cf` CLI—never `wrangler`—and PlanetScale via Hyperdrive), then exercise the product and improve rough edges. Keep Factory itself complete.
 ```
 
 For example, a volunteer can identify households that still need a reminder. Confirming a reply removes that household from the list. A failed save preserves the draft.

@@ -32,14 +32,17 @@ Mobile is intentionally left out of the base stack for now; prefer responsive we
 
 ## Backend, auth, data and infrastructure (`apps/server`, `packages/*`)
 
+Default to **Cloudflare** wherever a Cloudflare primitive fits, and always use the **`cf` CLI** (`cf`, typed `cloudflare.config.ts`, invoked on Node via `bunx cf ...` without `--bun`)—**never `wrangler`**.
+
 | Situation | Base choice | Notes |
 | --- | --- | --- |
+| Platform, compute & CLI | **Cloudflare Workers** + **`cf` CLI** (`cloudflare.config.ts`) | Never use `wrangler`. Use Cloudflare primitives (Workers, Durable Objects, R2, Queues, Workflows, Hyperdrive, Flagship, AI Gateway, Sandboxes/Containers) wherever available. |
+| Relational cloud database | **PlanetScale** via **Cloudflare Hyperdrive** + `drizzle-orm` / `drizzle-kit` | Connect Workers to PlanetScale through Hyperdrive for pooled, low-latency access. |
 | Identity & sessions | **Better Auth** (`better-auth`) | Use Better Auth everywhere—no Clerk. Verify session revocation, tenant membership and account recovery before exposing private data. |
-| Local & embedded storage | `bun:sqlite` or `@effect/sql-sqlite-bun` + `drizzle-orm` / `drizzle-kit` | SQL transactions and backups without a network service. |
-| Relational cloud app | Cloudflare D1 with Drizzle, or Postgres (with Hyperdrive on Workers) | Choose Postgres when cross-entity transactions or extensions demand it. |
-| Ordered shared resource | SQLite Durable Object per collaboration boundary + hibernating WebSockets | Co-locate writes with the owner. Define how a hot resource splits. |
-| Blobs, exports & async work | Cloudflare R2, Queues, Workflows | Keep large payloads out of rows; consumers must tolerate duplicates. |
-| Infrastructure & observability | Alchemy, OpenTelemetry, Sentry | Scrub secrets and private data before export. |
+| Local & embedded storage | `bun:sqlite` or `@effect/sql-sqlite-bun` + `drizzle-orm` / `drizzle-kit` | SQL transactions and backups without a network service (CLI / desktop local state). |
+| Ordered shared resource | **Cloudflare SQLite Durable Objects** + hibernating WebSockets | Co-locate writes with the owner. Define how a hot resource splits. |
+| Blobs, exports & async work | **Cloudflare R2**, **Queues**, **Workflows** | Keep large payloads out of rows; consumers must tolerate duplicates. |
+| Feature flags, observability & infra | **Cloudflare Flagship**, OpenTelemetry, Sentry (Alchemy when multi-provider infra is needed) | Scrub secrets and private data before export. |
 | Billing | Hosted Stripe Checkout + verified, deduplicated webhooks | Reconcile provider events against the ledger. |
-| AI & agents | Effect Schema over Gateway HTTP API; OpenCode Effect SDK for persistent sessions/tools; Cloudflare AI Gateway or Vercel AI Gateway | Isolate tenants, deny unauthorized tools and test interrupted calls. |
+| AI & agents | Effect Schema over **Cloudflare AI Gateway**; OpenCode Effect SDK for persistent sessions/tools | Isolate tenants, deny unauthorized tools and test interrupted calls. |
 | Realtime audio / video | LiveKit client and server SDKs | Mint short-lived room grants on a trusted server. |
