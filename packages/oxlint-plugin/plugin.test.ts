@@ -294,3 +294,157 @@ it("no-handwritten-domain-types catches hand-written data types/interfaces while
   )
   expect(reactProps.exitCode).toBe(0)
 })
+
+it("ported t3code rules catch manual effect runtime, dom env, disposable render, frame waits, unscoped has, sparkles, and em-dash", async () => {
+  const manualRuntime = await runRule(
+    "factory/no-manual-effect-runtime-in-tests",
+    "sample.test.ts",
+    "Effect.runPromise(Effect.succeed(1))\n"
+  )
+  expect(manualRuntime.exitCode).not.toBe(0)
+
+  const domEnv = await runRule(
+    "factory/no-dom-test-environment",
+    "sample.test.ts",
+    'import { JSDOM } from "jsdom"\nvoid JSDOM\n'
+  )
+  expect(domEnv.exitCode).not.toBe(0)
+
+  const disposableRender = await runRule(
+    "factory/require-disposable-render",
+    "View.browser.test.tsx",
+    'import { createRoot } from "react-dom/client"\nvoid createRoot\n'
+  )
+  expect(disposableRender.exitCode).not.toBe(0)
+
+  const frameWait = await runRule(
+    "factory/no-frame-waits-in-browser-tests",
+    "View.browser.test.tsx",
+    "requestAnimationFrame(() => {})\n"
+  )
+  expect(frameWait.exitCode).not.toBe(0)
+
+  const unscopedHas = await runRule(
+    "factory/no-unscoped-has",
+    "View.tsx",
+    // oxlint-disable-next-line factory/no-unscoped-has -- intentional bad fixture string for rule test
+    'export const cls = "[:has(.active)_&]:text-red-500"\n'
+  )
+  expect(unscopedHas.exitCode).not.toBe(0)
+
+  const sparkles = await runRule(
+    "factory/no-sparkles-icon",
+    "View.tsx",
+    'import { Sparkles } from "lucide-react"\nvoid Sparkles\n'
+  )
+  expect(sparkles.exitCode).not.toBe(0)
+
+  const emDash = await runRule(
+    "factory/no-em-dash-copy",
+    "View.tsx",
+    'export const msg = "Fast \u2014 now"\n'
+  )
+  expect(emDash.exitCode).not.toBe(0)
+})
+
+it("ported opencode anti-slop rules catch widen-then-assert, chained assertions, unsafe dicts, unknown params/returns, and uncommented assertions", async () => {
+  const widenAssert = await runRule(
+    "factory/no-widen-then-assert",
+    "sample.ts",
+    "const x: unknown = 1\nexport const y = x as number\n"
+  )
+  expect(widenAssert.exitCode).not.toBe(0)
+
+  const chained = await runRule(
+    "factory/no-chained-type-assertions",
+    "sample.ts",
+    "export const y = (1 as unknown) as string\n"
+  )
+  expect(chained.exitCode).not.toBe(0)
+
+  const unsafeDict = await runRule(
+    "factory/no-unsafe-dictionary-type",
+    "sample.ts",
+    "export type Bag = Record<string, unknown>\n"
+  )
+  expect(unsafeDict.exitCode).not.toBe(0)
+
+  const unknownParam = await runRule(
+    "factory/no-unknown-parameters",
+    "sample.ts",
+    "export function parse(input: unknown) { return String(input) }\n"
+  )
+  expect(unknownParam.exitCode).not.toBe(0)
+
+  const unknownReturn = await runRule(
+    "factory/no-unknown-returns",
+    "sample.ts",
+    "export function load(): unknown { return 1 }\n"
+  )
+  expect(unknownReturn.exitCode).not.toBe(0)
+
+  const safetyComment = await runRule(
+    "factory/require-safety-comment-for-type-assertion",
+    "sample.ts",
+    "export const y = (1 as number)\n"
+  )
+  expect(safetyComment.exitCode).not.toBe(0)
+})
+
+it("wave-2 rules catch unknown aliases, object params, widening, reduce copy, node imports, resize observer, scroll gutter, and outset indicators", async () => {
+  const unknownAlias = await runRule(
+    "factory/no-unknown-type-aliases",
+    "sample.ts",
+    "export type RawPayload = unknown\n"
+  )
+  expect(unknownAlias.exitCode).not.toBe(0)
+
+  const objectParam = await runRule(
+    "factory/no-object-parameters",
+    "sample.ts",
+    "export function inspect(input: object) { return input }\n"
+  )
+  expect(objectParam.exitCode).not.toBe(0)
+
+  const widening = await runRule(
+    "factory/no-known-value-widening",
+    "sample.ts",
+    "export const x: unknown = { a: 1 }\n"
+  )
+  expect(widening.exitCode).not.toBe(0)
+
+  const reduceCopy = await runRule(
+    "factory/no-reduce-accumulator-copy",
+    "sample.ts",
+    "export const out = [1, 2].reduce<number[]>((acc, n) => acc.concat(n), [])\n"
+  )
+  expect(reduceCopy.exitCode).not.toBe(0)
+
+  const nodeImport = await runRule(
+    "factory/namespace-node-imports",
+    "sample.ts",
+    'import { readFile } from "node:fs/promises"\nvoid readFile\n'
+  )
+  expect(nodeImport.exitCode).not.toBe(0)
+
+  const resizeObserver = await runRule(
+    "factory/no-raw-resize-observer",
+    "View.tsx",
+    "export const ro = new ResizeObserver(() => {})\n"
+  )
+  expect(resizeObserver.exitCode).not.toBe(0)
+
+  const scrollGutter = await runRule(
+    "factory/require-centered-scroll-gutter",
+    "View.tsx",
+    'export const View = () => <div className="overflow-y-auto"><div className="mx-auto" /></div>\n'
+  )
+  expect(scrollGutter.exitCode).not.toBe(0)
+
+  const outsetRing = await runRule(
+    "factory/no-outset-state-indicators",
+    "View.tsx",
+    'export const cls = "focus-visible:ring-2"\n'
+  )
+  expect(outsetRing.exitCode).not.toBe(0)
+})

@@ -1,4 +1,4 @@
-import { decodeNoteList, type Note } from "@field-notes/contracts"
+import { decodeNoteListPromise, type Note } from "@field-notes/contracts"
 import { QueryClient } from "@tanstack/react-query"
 import { expect, it } from "vitest"
 import { validateNotesSearchParams } from "../App.tsx"
@@ -79,7 +79,7 @@ it("TanStack DB applies optimistic insert/archive/restore instantly and rolls ba
   expect(collection.get("n-2")?.title).toBe("South gate")
 })
 
-it("validates Router search params and rejects malformed note lists at the schema boundary", () => {
+it("validates Router search params and rejects malformed note lists at the schema boundary", async () => {
   expect(validateNotesSearchParams({})).toEqual({
     filter: "active",
     noteId: undefined,
@@ -95,5 +95,5 @@ it("validates Router search params and rejects malformed note lists at the schem
     noteId: undefined,
     q: undefined
   })
-  expect(() => decodeNoteList([{ id: "n-1", title: 123 }])).toThrow()
+  await expect(decodeNoteListPromise([{ id: "n-1", title: 123 }])).rejects.toThrow()
 })

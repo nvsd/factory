@@ -1,6 +1,6 @@
 import {
-  decodeNoteList,
-  decodeSearchNotesResult,
+  decodeNoteListPromise,
+  decodeSearchNotesResultPromise,
   type Note,
   type SearchNotesResult
 } from "@field-notes/contracts"
@@ -20,7 +20,7 @@ export function createHttpNotesTransport(baseUrl = ""): NotesTransport {
     async list() {
       const response = await fetch(`${baseUrl}/api/notes`, { credentials: "include" })
       if (!response.ok) throw new Error(`Failed to load notes (${response.status})`)
-      return [...decodeNoteList(await response.json())]
+      return [...(await decodeNoteListPromise(await response.json()))]
     },
     async create(note) {
       const response = await fetch(`${baseUrl}/api/notes`, {
@@ -59,7 +59,7 @@ export function createHttpNotesTransport(baseUrl = ""): NotesTransport {
         body: JSON.stringify({ query, includeArchived })
       })
       if (!response.ok) throw new Error(`Search failed (${response.status})`)
-      return decodeSearchNotesResult(await response.json())
+      return decodeSearchNotesResultPromise(await response.json())
     }
   }
 }

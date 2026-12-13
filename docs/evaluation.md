@@ -6,7 +6,7 @@ Factory changes — dependency upgrades, Oxlint or `ast-grep` rule updates, Effe
 
 Single-signal checks miss real failures:
 
-- Typecheck alone does not prove runtime compatibility between pre-release packages (for example, Drizzle 1.0 RC with Better Auth, or TanStack DB 1.0 RC with TanStack Query).
+- Typecheck alone does not prove runtime compatibility between pre-release packages (for example, Drizzle 1.0 RC with OpenAuth / Effect 4, or TanStack DB 1.0 RC with TanStack Query).
 - Passing unit tests alone does not prove Factory's static guardrails still catch forbidden patterns (floating `Effect`, unreasoned `useEffect`, test sleeps, double type assertions) or security regressions (auth bypass, stale-revision overwrite, PII leakage, untrusted IPC origin).
 - Build success alone does not verify the instant, spinner-free UX contract or catch accidental bundle regressions (for example, importing a server/desktop SDK into the browser bundle).
 
@@ -28,7 +28,7 @@ Verifies that Factory's catalog, lockfile, type system, lint rules, and bundlers
 
 Runs Vitest (`@effect/vitest`) across real local boundaries without mocks where real engines exist locally:
 
-- **Auth + Postgres + RPC + HTTP + Worker** — `apps/server/src/server.test.ts` boots PGlite with Drizzle Postgres schema, signs up real Better Auth users, asserts exact tagged error `_tag` values (`UnauthorizedError`, `NoteNotFoundError`, `NoteConflictError`, `InvalidNoteError`), verifies tenant isolation and idempotent replay (including `reorder`) over `effect/rpc` (`RpcTest`), exercises `FieldNotesApiLive` (`GET/POST/PATCH /api/notes*`) and `workerHandler.fetch`, and runs a shrinking `fast-check` `fc.assert(fc.asyncProperty(...))` sequence test.
+- **Auth + Postgres + RPC + HTTP + Worker** — `apps/server/src/server.test.ts` boots PGlite with Drizzle Postgres schema, signs up real OpenAuth users, asserts exact tagged error `_tag` values (`UnauthorizedError`, `NoteNotFoundError`, `NoteConflictError`, `InvalidNoteError`), verifies tenant isolation and idempotent replay (including `reorder`) over `effect/rpc` (`RpcTest`), exercises `FieldNotesApiLive` (`GET/POST/PATCH /api/notes*`) and `workerHandler.fetch`, and runs a shrinking `fast-check` `fc.assert(fc.asyncProperty(...))` sequence test.
 - **Local-first optimistic UX, rollback & search params** — `apps/web/src/db/notesCollection.test.ts` exercises TanStack DB `createCollection` + `queryCollectionOptions` (optimistic insert/archive/restore + server-rejection rollback), Router search param normalization, and Effect Schema decoding at the HTTP boundary.
 - **Desktop IPC boundary** — `apps/desktop/src/main/ipc.test.ts` verifies untrusted sender origins, malformed Effect Schema payloads, and OS keyring failures are surfaced honestly instead of mutating state or falsely reporting success.
 - **Cloud IaC topology** — `infra/cloud/alchemy.test.ts` validates the Effect-native Alchemy v2 stack (`Cloudflare.state()`, `RemovalPolicy.retain()`, and `prod` vs preview branch stage logic).

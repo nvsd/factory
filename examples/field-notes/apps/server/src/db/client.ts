@@ -15,11 +15,12 @@ export const makeHyperdriveDrizzle = EffectPostgres.makeWithDefaults()
 
 export const testPgliteDb = Effect.acquireRelease(
   Effect.tryPromise({
-    try: async () => {
+    try: () => {
       const client = new PGlite()
-      await client.exec(INITIAL_SQL)
-      const db: FieldNotesDb = drizzle({ client })
-      return { client, db }
+      return client.exec(INITIAL_SQL).then(() => {
+        const db: FieldNotesDb = drizzle({ client })
+        return { client, db }
+      })
     },
     catch: String
   }),

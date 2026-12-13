@@ -1,7 +1,7 @@
 import type * as SentryCloudflare from "@sentry/cloudflare"
-import { Effect } from "effect"
+import { Effect, Option } from "effect"
 import { PostHog as PostHogNode } from "posthog-node"
-import { scrubRecord } from "./index.ts"
+import { decodeTelemetryRecordOption, scrubRecord, type TelemetryRecord } from "./index.ts"
 
 export function createWorkerSentryOptions(
   dsn: string,
@@ -12,7 +12,10 @@ export function createWorkerSentryOptions(
     environment,
     tracesSampleRate: 0.2,
     beforeSend(event) {
-      if (event.extra) event.extra = scrubRecord(event.extra)
+      if (event.extra) {
+        const parsed = decodeTelemetryRecordOption(event.extra)
+        event.extra = Option.isSome(parsed) ? scrubRecord(parsed.value) : { redacted: "[non-json-extra]" }
+      }
       return event
     }
   }
@@ -24,7 +27,7 @@ export const createServerAnalytics = (apiKey: string, host?: string) => {
     capture: Effect.fn("Observability.capture")(function* (
       distinctId: string,
       event: string,
-      properties: Readonly<Record<string, unknown>> = {}
+      properties: TelemetryRecord = {}
     ) {
       yield* Effect.sync(() => {
         client.capture({

@@ -12,14 +12,25 @@ import {
   type UpdateNoteInput
 } from "@field-notes/contracts"
 import { and, asc, eq } from "drizzle-orm"
-import { Clock, Context, Effect, Layer } from "effect"
+import {
+  Array as EffectArray,
+  Context,
+  DateTime,
+  Effect,
+  Layer,
+  Schema,
+  String as EffectString
+} from "effect"
 import type { FieldNotesDb } from "./db/client.ts"
 import { noteReceipts, notes } from "./db/schema.ts"
 
 const MAX_TITLE_LENGTH = 120
 
+const DigestParts = Schema.Array(Schema.Union([Schema.String, Schema.Finite, Schema.Boolean]))
+const encodeDigestParts = Schema.encodeUnknownEffect(Schema.fromJsonString(DigestParts))
+
 function normalizeTitle(raw: string): Effect.Effect<string, InvalidNoteError> {
-  const trimmed = raw.trim()
+  const trimmed = EffectString.trim(raw)
   if (!trimmed || trimmed.length > MAX_TITLE_LENGTH) {
     return Effect.fail(
       new InvalidNoteError({ message: `Title must be 1 to ${MAX_TITLE_LENGTH} characters.` })
@@ -28,8 +39,14 @@ function normalizeTitle(raw: string): Effect.Effect<string, InvalidNoteError> {
   return Effect.succeed(trimmed)
 }
 
-function payloadDigest(parts: ReadonlyArray<string | number | boolean>): string {
-  return JSON.stringify(parts)
+function payloadDigest(
+  parts: ReadonlyArray<string | number | boolean>
+): Effect.Effect<string, InvalidNoteError> {
+  return encodeDigestParts(parts).pipe(
+    Effect.mapError(
+      (cause) => new InvalidNoteError({ message: `Failed to digest payload: ${String(cause)}` })
+    )
+  )
 }
 
 export interface NotesStoreApi {
@@ -57,13 +74,13 @@ export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
     })
 
   const findOwnedNote = (ownerId: string, noteId: string) =>
-    runDb(async () => {
-      const rows = await db
+    runDb(() =>
+      db
         .select()
         .from(notes)
         .where(and(eq(notes.id, noteId), eq(notes.ownerId, ownerId)))
-      return rows[0]
-    })
+        .then((rows) => rows[0])
+    )
 
   const list = Effect.fn("NotesStore.list")(function* (ownerId: string) {
     return yield* Effect.promise(() =>
@@ -76,13 +93,13 @@ export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
     operationId: string,
     expectedHash: string
   ) {
-    const existing = yield* runDb(async () => {
-      const rows = await db
+    const existing = yield* runDb(() =>
+      db
         .select()
         .from(noteReceipts)
         .where(and(eq(noteReceipts.ownerId, ownerId), eq(noteReceipts.operationId, operationId)))
-      return rows[0]
-    })
+        .then((rows) => rows[0])
+    )
     if (!existing) return undefined
     if (existing.payloadHash !== expectedHash) {
       return yield* new InvalidNoteError({ message: "Operation ID reused for different payload." })
@@ -94,11 +111,11 @@ export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
 
   const create = Effect.fn("NotesStore.create")(function* (ownerId: string, input: CreateNoteInput) {
     const title = yield* normalizeTitle(input.title)
-    const digest = payloadDigest(["create", input.id, title, input.bodyHtml])
+    const digest = yield* payloadDigest(["create", input.id, title, input.bodyHtml])
     const replayed = yield* checkReceipt(ownerId, input.operationId, digest)
     if (replayed) return replayed
 
-    const nowIso = new Date(yield* Clock.currentTimeMillis).toISOString()
+    const nowIso = DateTime.formatIso(yield* DateTime.now)
     const current = yield* list(ownerId)
     const nextNote: Note = {
       id: input.id,
@@ -112,22 +129,26 @@ export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
     }
 
     yield* runDb(() =>
-      db.transaction(async (tx) => {
-        await tx.insert(notes).values(nextNote)
-        await tx.insert(noteReceipts).values({
-          ownerId,
-          operationId: input.operationId,
-          noteId: nextNote.id,
-          payloadHash: digest
-        })
-      })
+      db.transaction((tx) =>
+        tx
+          .insert(notes)
+          .values(nextNote)
+          .then(() =>
+            tx.insert(noteReceipts).values({
+              ownerId,
+              operationId: input.operationId,
+              noteId: nextNote.id,
+              payloadHash: digest
+            })
+          )
+      )
     )
     return nextNote
   })
 
   const update = Effect.fn("NotesStore.update")(function* (ownerId: string, input: UpdateNoteInput) {
     const title = yield* normalizeTitle(input.title)
-    const digest = payloadDigest(["update", input.id, input.expectedRevision, title, input.bodyHtml])
+    const digest = yield* payloadDigest(["update", input.id, input.expectedRevision, title, input.bodyHtml])
     const replayed = yield* checkReceipt(ownerId, input.operationId, digest)
     if (replayed) return replayed
 
@@ -146,12 +167,12 @@ export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
       title,
       bodyHtml: input.bodyHtml,
       revision: existing.revision + 1,
-      updatedAt: new Date(yield* Clock.currentTimeMillis).toISOString()
+      updatedAt: DateTime.formatIso(yield* DateTime.now)
     }
 
     yield* runDb(() =>
-      db.transaction(async (tx) => {
-        await tx
+      db.transaction((tx) =>
+        tx
           .update(notes)
           .set({
             title: updated.title,
@@ -160,13 +181,15 @@ export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
             updatedAt: updated.updatedAt
           })
           .where(and(eq(notes.id, existing.id), eq(notes.ownerId, ownerId)))
-        await tx.insert(noteReceipts).values({
-          ownerId,
-          operationId: input.operationId,
-          noteId: updated.id,
-          payloadHash: digest
-        })
-      })
+          .then(() =>
+            tx.insert(noteReceipts).values({
+              ownerId,
+              operationId: input.operationId,
+              noteId: updated.id,
+              payloadHash: digest
+            })
+          )
+      )
     )
     return updated
   })
@@ -175,7 +198,7 @@ export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
     ownerId: string,
     input: ArchiveNoteInput
   ) {
-    const digest = payloadDigest(["archive", input.id, input.expectedRevision, input.archived])
+    const digest = yield* payloadDigest(["archive", input.id, input.expectedRevision, input.archived])
     const replayed = yield* checkReceipt(ownerId, input.operationId, digest)
     if (replayed) return replayed
 
@@ -193,12 +216,12 @@ export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
       ...existing,
       archived: input.archived,
       revision: existing.revision + 1,
-      updatedAt: new Date(yield* Clock.currentTimeMillis).toISOString()
+      updatedAt: DateTime.formatIso(yield* DateTime.now)
     }
 
     yield* runDb(() =>
-      db.transaction(async (tx) => {
-        await tx
+      db.transaction((tx) =>
+        tx
           .update(notes)
           .set({
             archived: updated.archived,
@@ -206,26 +229,28 @@ export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
             updatedAt: updated.updatedAt
           })
           .where(and(eq(notes.id, existing.id), eq(notes.ownerId, ownerId)))
-        await tx.insert(noteReceipts).values({
-          ownerId,
-          operationId: input.operationId,
-          noteId: updated.id,
-          payloadHash: digest
-        })
-      })
+          .then(() =>
+            tx.insert(noteReceipts).values({
+              ownerId,
+              operationId: input.operationId,
+              noteId: updated.id,
+              payloadHash: digest
+            })
+          )
+      )
     )
     return updated
   })
 
   const reorder = Effect.fn("NotesStore.reorder")(function* (ownerId: string, input: ReorderNotesInput) {
-    const digest = payloadDigest(["reorder", ...input.orderedIds])
-    const existingReceipt = yield* runDb(async () => {
-      const rows = await db
+    const digest = yield* payloadDigest(["reorder", ...input.orderedIds])
+    const existingReceipt = yield* runDb(() =>
+      db
         .select()
         .from(noteReceipts)
         .where(and(eq(noteReceipts.ownerId, ownerId), eq(noteReceipts.operationId, input.operationId)))
-      return rows[0]
-    })
+        .then((rows) => rows[0])
+    )
     if (existingReceipt) {
       if (existingReceipt.payloadHash !== digest) {
         return yield* new InvalidNoteError({ message: "Operation ID reused for different payload." })
@@ -233,35 +258,45 @@ export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
       return yield* list(ownerId)
     }
 
-    const nowIso = new Date(yield* Clock.currentTimeMillis).toISOString()
+    const nowIso = DateTime.formatIso(yield* DateTime.now)
     yield* runDb(() =>
-      db.transaction(async (tx) => {
+      db.transaction((tx) => {
+        let chain: Promise<void> = Promise.resolve()
         for (const [index, noteId] of input.orderedIds.entries()) {
-          await tx
-            .update(notes)
-            .set({ position: index, updatedAt: nowIso })
-            .where(and(eq(notes.id, noteId), eq(notes.ownerId, ownerId)))
+          chain = chain.then(() =>
+            tx
+              .update(notes)
+              .set({ position: index, updatedAt: nowIso })
+              .where(and(eq(notes.id, noteId), eq(notes.ownerId, ownerId)))
+              .then(() => undefined)
+          )
         }
-        await tx.insert(noteReceipts).values({
-          ownerId,
-          operationId: input.operationId,
-          noteId: input.orderedIds[0] ?? "reorder",
-          payloadHash: digest
-        })
+        return chain.then(() =>
+          tx.insert(noteReceipts).values({
+            ownerId,
+            operationId: input.operationId,
+            noteId: input.orderedIds[0] ?? "reorder",
+            payloadHash: digest
+          })
+        )
       })
     )
     return yield* list(ownerId)
   })
 
   const search = Effect.fn("NotesStore.search")(function* (ownerId: string, input: SearchNotesInput) {
-    const needle = input.query.trim().toLowerCase()
+    const trimmedQuery = EffectString.trim(input.query)
+    const needle = EffectString.toLowerCase(trimmedQuery)
     const rows = yield* list(ownerId)
-    const matches = rows.filter((note) => {
+    const matches = EffectArray.filter(rows, (note) => {
       if (!input.includeArchived && note.archived) return false
       if (!needle) return true
-      return note.title.toLowerCase().includes(needle) || note.bodyHtml.toLowerCase().includes(needle)
+      return (
+        EffectString.includes(EffectString.toLowerCase(note.title), needle) ||
+        EffectString.includes(EffectString.toLowerCase(note.bodyHtml), needle)
+      )
     })
-    return { query: input.query.trim(), total: matches.length, matches }
+    return { query: trimmedQuery, total: matches.length, matches }
   })
 
   return { list, create, update, setArchived, reorder, search }

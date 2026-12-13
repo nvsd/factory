@@ -3,4 +3,4 @@ ruleDirs:
 testConfigs:
   - testDir: lint/tests
 languageGlobs:
-  Tsx: ["**/*.ts"]
+  Tsx: ["**/*.ts", "**/*.tsx"]

@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+unset NODE_PATH
+exec bun run lint:changed --compact

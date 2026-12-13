@@ -1,8 +1,14 @@
 import { Button } from "@base-ui/react/button"
 import { DndContext, type DragEndEvent, useDraggable, useDroppable } from "@dnd-kit/core"
-import type { Note } from "@field-notes/contracts"
+import {
+  decodeAuthSessionPromise,
+  type Note,
+  type NotesSearchParams,
+  type NotesSearchRawInput
+} from "@field-notes/contracts"
 import { trackWebEvent } from "@field-notes/observability/web"
 import { LegendList } from "@legendapp/list/react"
+import { createClient } from "@openauthjs/openauth/client"
 import { eq, useLiveQuery } from "@tanstack/react-db"
 import { useDebouncedValue } from "@tanstack/react-pacer/debouncer"
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query"
@@ -17,7 +23,6 @@ import {
 } from "@tanstack/react-router"
 import { EditorContent, useEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
-import { createAuthClient } from "better-auth/react"
 import { Archive, ArchiveRestore, Plus, Search } from "lucide-react"
 import { useState } from "react"
 import { createHttpNotesTransport, createNotesCollection } from "./db/notesCollection.ts"
@@ -29,13 +34,10 @@ const queryClient = new QueryClient({
 })
 const transport = createHttpNotesTransport()
 const notesCollection = createNotesCollection(queryClient, transport)
-const authClient = createAuthClient()
-
-interface NotesSearchParams {
-  readonly filter: "active" | "archived"
-  readonly noteId?: string
-  readonly q?: string
-}
+const authClient = createClient({
+  clientID: "field-notes-web",
+  issuer: typeof window !== "undefined" ? window.location.origin : "http://localhost:3000"
+})
 
 function DraggableNoteRow(props: {
   readonly note: Note
@@ -117,7 +119,15 @@ function NoteEditor(props: {
 function NotesWorkspace() {
   const search = useSearch({ from: indexRoute.id })
   const navigate = useNavigate({ from: indexRoute.id })
-  const session = authClient.useSession()
+  const session = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: async () => {
+      const response = await fetch("/api/auth/me", { credentials: "include" })
+      if (!response.ok) return null
+      return decodeAuthSessionPromise(await response.json())
+    },
+    retry: false
+  })
   const showArchived = search.filter === "archived"
 
   // Primary data: instant live query over TanStack DB local collection (zero spinners).
@@ -141,7 +151,7 @@ function NotesWorkspace() {
     const id = crypto.randomUUID()
     const next: Note = {
       id,
-      ownerId: session.data?.user.id ?? "local",
+      ownerId: session.data?.userId ?? "local",
       title: "Untitled note",
       bodyHtml: "<p></p>",
       archived: false,
@@ -201,6 +211,21 @@ function NotesWorkspace() {
               className="bg-transparent outline-none"
             />
           </label>
+          {!session.data ? (
+            <Button
+              onClick={() => {
+                void authClient
+                  .authorize(window.location.origin, "code", { pkce: true })
+                  .then(({ challenge, url }) => {
+                    sessionStorage.setItem("openauth_challenge", JSON.stringify(challenge))
+                    window.location.assign(url)
+                  })
+              }}
+              className="rounded border border-zinc-700 px-2.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+            >
+              Sign in
+            </Button>
+          ) : null}
           <Button
             onClick={createNote}
             className="flex items-center gap-1 rounded bg-indigo-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-400"
@@ -251,7 +276,7 @@ const rootRoute = createRootRoute({
   component: () => <Outlet />
 })
 
-export function validateNotesSearchParams(raw: Record<string, unknown>): NotesSearchParams {
+export function validateNotesSearchParams(raw: NotesSearchRawInput): NotesSearchParams {
   return {
     filter: raw.filter === "archived" ? "archived" : "active",
     noteId: typeof raw.noteId === "string" && raw.noteId.trim().length > 0 ? raw.noteId.trim() : undefined,

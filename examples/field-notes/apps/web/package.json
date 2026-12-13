@@ -12,6 +12,7 @@
     "@field-notes/contracts": "workspace:*",
     "@field-notes/observability": "workspace:*",
     "@legendapp/list": "catalog:",
+    "@openauthjs/openauth": "catalog:",
     "@tanstack/db": "catalog:",
     "@tanstack/query-db-collection": "catalog:",
     "@tanstack/react-db": "catalog:",
@@ -21,7 +22,6 @@
     "@tiptap/core": "catalog:",
     "@tiptap/react": "catalog:",
     "@tiptap/starter-kit": "catalog:",
-    "better-auth": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

@@ -25,7 +25,6 @@
   },
   "ignoreDependencies": [
     "@effect/language-service",
-    "@effect/platform-node",
     "oxlint",
     "oxlint-tsgolint"
   ]

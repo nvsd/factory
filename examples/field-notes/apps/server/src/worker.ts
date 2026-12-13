@@ -1,18 +1,26 @@
 import type { Hyperdrive, R2Bucket } from "@cloudflare/workers-types"
 import { createWorkerSentryOptions } from "@field-notes/observability/server"
 import * as Sentry from "@sentry/cloudflare"
-import { Effect, Layer } from "effect"
+import { Effect, Layer, Schema } from "effect"
 import * as HttpRouter from "effect/http/HttpRouter"
 import * as HttpServer from "effect/http/HttpServer"
 import * as HttpServerResponse from "effect/http/HttpServerResponse"
 export { makeHyperdriveDrizzle, makeHyperdrivePgLayer } from "./db/client.ts"
 
-export interface WorkerEnv {
-  readonly HYPERDRIVE: Hyperdrive
-  readonly ATTACHMENTS: R2Bucket
-  readonly SENTRY_DSN: string
-  readonly ENVIRONMENT: string
-}
+const HyperdriveBinding = Schema.declare<Hyperdrive>(
+  (input): input is Hyperdrive => typeof input === "object" && input !== null
+)
+const R2BucketBinding = Schema.declare<R2Bucket>(
+  (input): input is R2Bucket => typeof input === "object" && input !== null
+)
+
+export const WorkerEnv = Schema.Struct({
+  HYPERDRIVE: HyperdriveBinding,
+  ATTACHMENTS: R2BucketBinding,
+  SENTRY_DSN: Schema.String,
+  ENVIRONMENT: Schema.String
+})
+export type WorkerEnv = typeof WorkerEnv.Type
 
 const HealthRouteLive = HttpRouter.add(
   "GET",
@@ -43,14 +51,15 @@ function withSecurityHeaders(response: Response): Response {
 }
 
 export const workerHandler = {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
-    const response = await healthWebHandler.handler(request)
-    if (response.status !== 404) {
-      const headers = new Headers(response.headers)
-      headers.set("x-field-notes-env", env.ENVIRONMENT)
-      return withSecurityHeaders(new Response(response.body, { status: response.status, headers }))
-    }
-    return withSecurityHeaders(Response.json({ error: "Not found" }, { status: 404 }))
+  fetch(request: Request, env: WorkerEnv): Promise<Response> {
+    return healthWebHandler.handler(request).then((response) => {
+      if (response.status !== 404) {
+        const headers = new Headers(response.headers)
+        headers.set("x-field-notes-env", env.ENVIRONMENT)
+        return withSecurityHeaders(new Response(response.body, { status: response.status, headers }))
+      }
+      return withSecurityHeaders(Response.json({ error: "Not found" }, { status: 404 }))
+    })
   }
 }
 

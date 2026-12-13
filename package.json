@@ -86,7 +86,11 @@
     "effect": "catalog:"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "start": "bun scripts/start.ts",
+    "setup:worktree": "bun scripts/setup-worktree.ts",
+    "prove": "bun scripts/prove-scenario.ts",
+    "sync:repos": "bun scripts/sync-reference-repos.ts",
     "typecheck": "effect-tsgo tsc --noEmit",
     "lint": "bun run lint:types && bun run lint:patterns",
     "format": "oxfmt --write \"**/*.{ts,tsx}\"",
@@ -96,7 +100,7 @@
     "lint:types": "effect-tsgo oxlint --config .oxlintrc.json --type-aware --deny-warnings --report-unused-disable-directives-severity=error",
     "lint:patterns": "ast-grep scan",
     "test:rules": "ast-grep test --skip-snapshot-tests",
-    "knip": "knip-bun --include files,dependencies,devDependencies,unlisted,unresolved",
+    "knip": "knip-bun --include files,dependencies,devDependencies,unlisted,unresolved,exports,types",
     "lint:changed": "bun scripts/lint-changed.ts"
   },
   "dependencies": {

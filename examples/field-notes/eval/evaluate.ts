@@ -57,7 +57,9 @@ function runShellStep(name: string, cmd: ReadonlyArray<string>): CheckResult {
 }
 
 function checkCatalogDrift(): ReadonlyArray<string> {
+  // SAFETY: Root package.json is a checked-in workspace manifest matching PackageJsonShape.
   const rootPkg = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as PackageJsonShape
+  // SAFETY: Example package.json is a checked-in workspace manifest matching PackageJsonShape.
   const examplePkg = JSON.parse(readFileSync(join(EXAMPLE_ROOT, "package.json"), "utf8")) as PackageJsonShape
   const rootCatalog = rootPkg.workspaces?.catalog ?? {}
   const exampleCatalog = examplePkg.workspaces?.catalog ?? {}

@@ -1,5 +1,5 @@
 import { initDesktopTelemetry } from "@field-notes/observability/desktop"
-import { Config, Effect } from "effect"
+import { Config, Effect, type Schema } from "effect"
 import { app, BrowserWindow, ipcMain } from "electron"
 import Store from "electron-store"
 import { join } from "node:path"
@@ -22,7 +22,7 @@ const storeAdapter: DesktopPrefsStore = {
 const sentryDsn = Effect.runSync(Config.NonEmptyString("SENTRY_DSN"))
 initDesktopTelemetry(sentryDsn, app.isPackaged ? "production" : "development")
 
-ipcMain.handle("field-notes:ipc", (event, rawPayload: unknown) =>
+ipcMain.handle("field-notes:ipc", (event, rawPayload: Schema.Json) =>
   Effect.runPromise(handleDesktopIpc(event.senderFrame?.url ?? "", rawPayload, storeAdapter))
 )
 

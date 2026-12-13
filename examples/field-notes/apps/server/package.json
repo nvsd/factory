@@ -11,8 +11,8 @@
     "@electric-sql/pglite": "catalog:",
     "@field-notes/contracts": "workspace:*",
     "@field-notes/observability": "workspace:*",
+    "@openauthjs/openauth": "catalog:",
     "@sentry/cloudflare": "catalog:",
-    "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "effect": "catalog:"
   }

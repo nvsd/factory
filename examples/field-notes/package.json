@@ -29,6 +29,7 @@
       "@ff-labs/fff-bun": "^0.11.0",
       "@legendapp/list": "4.0.0-next.5",
       "@napi-rs/keyring": "^2.1.2",
+      "@openauthjs/openauth": "0.4.3",
       "@oxlint/plugins": "1.97.0",
       "@pierre/diffs": "^1.7.3",
       "@pierre/trees": "^1.3.0",
@@ -53,8 +54,8 @@
       "@vitejs/plugin-react": "^6.3.1",
       "@vitest/browser-playwright": "^5.1.2",
       "alchemy": "2.0.0-beta.88",
+      "arctic": "^2.2.2",
       "babel-plugin-react-compiler": "^1.0.0",
-      "better-auth": "^1.7.30",
       "cf": "^1.1.0",
       "drizzle-kit": "1.0.0-rc.6",
       "drizzle-orm": "1.0.0-rc.6",
@@ -65,6 +66,7 @@
       "electron-updater": "^6.8.11",
       "electron-vite": "^6.0.0",
       "fast-check": "^4.11.0",
+      "hono": "^4.7.10",
       "lucide-react": "^1.91.0",
       "node-pty": "^1.2.0-beta.19",
       "pg": "^8.23.1",
@@ -96,7 +98,8 @@
     "build:desktop": "bun run --cwd apps/desktop build",
     "build": "bun run build:web && bun run build:desktop",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run knip && bun run test && bun run build",
-    "evaluate": "bun eval/evaluate.ts"
+    "evaluate": "bun eval/evaluate.ts",
+    "verify:prod": "bun scripts/verify-prod-artifacts.ts"
   },
   "dependencies": {
     "effect": "catalog:"

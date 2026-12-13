@@ -7,6 +7,11 @@
     "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
     "types": [
       "bun"
     ],
@@ -16,9 +21,20 @@
     "plugins": [
       {
         "name": "@effect/language-service",
+        "diagnostics": false,
+        "namespaceImportPackages": [
+          "@effect/platform-node",
+          "@effect/platform-bun",
+          "effect"
+        ],
         "diagnosticSeverity": {
           "floatingEffect": "error"
         },
+        "effectFn": [
+          "span",
+          "inferred-span",
+          "suggested-span"
+        ],
         "overrides": [
           {
             "include": [
@@ -42,6 +58,8 @@
     "**/*.tsx"
   ],
   "exclude": [
+    ".repos",
+    ".factory",
     "examples",
     "node_modules",
     "dist",

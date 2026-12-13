@@ -1,0 +1,12 @@
+id: no-nested-effect-service-yield
+language: Tsx
+severity: error
+message: Bind Effect services to a named const before calling methods instead of nesting service yields.
+ignores: ["**/node_modules/**", "examples/**", "dist/**", "coverage/**"]
+rule:
+  any:
+    - pattern: (yield* $SERVICE).$METHOD($$$ARGS)
+    - pattern: (yield* $SERVICE).$PROPERTY.$METHOD($$$ARGS)
+constraints:
+  SERVICE:
+    regex: (?:^|\.)(?:[A-Z]\w*)?Service$

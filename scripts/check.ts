@@ -31,7 +31,7 @@ const check = Effect.gen(function* () {
     })
     if (!body.trim()) return yield* Effect.fail("Empty document " + path)
     for (const [, link] of body.matchAll(/\]\(([^)]+)\)/g)) {
-      if (/^(https?:|#)/.test(link)) continue
+      if (!link || /^(https?:|#)/.test(link)) continue
       const target = resolve(dirname(path), link.split("#")[0] ?? "")
       if (!(yield* exists(target))) return yield* Effect.fail(`${path} links to missing path ${link}`)
     }

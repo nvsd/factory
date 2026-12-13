@@ -1,12 +1,16 @@
 import * as SentryElectron from "@sentry/electron/main"
-import { scrubRecord } from "./index.ts"
+import { Option } from "effect"
+import { decodeTelemetryRecordOption, scrubRecord } from "./index.ts"
 
 export function initDesktopTelemetry(dsn: string, environment: string): void {
   SentryElectron.init({
     dsn,
     environment,
     beforeSend(event) {
-      if (event.extra) event.extra = scrubRecord(event.extra)
+      if (event.extra) {
+        const parsed = decodeTelemetryRecordOption(event.extra)
+        event.extra = Option.isSome(parsed) ? scrubRecord(parsed.value) : { redacted: "[non-json-extra]" }
+      }
       return event
     }
   })

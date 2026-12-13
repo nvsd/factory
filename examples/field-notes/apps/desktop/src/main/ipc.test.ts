@@ -2,24 +2,22 @@ import { expect, it } from "@effect/vitest"
 import { Effect } from "effect"
 import { type DesktopPrefsStore, type DesktopTheme, handleDesktopIpc } from "./ipc.ts"
 
-function makeMemoryPrefsStore(options: { readonly failKeyring?: boolean } = {}): {
-  readonly store: DesktopPrefsStore
-  readonly tokens: Map<string, string>
-} {
+function makeMemoryPrefsStore(options: { readonly failKeyring?: boolean } = {}) {
   let theme: DesktopTheme = "system"
   const tokens = new Map<string, string>()
+  const store: DesktopPrefsStore = {
+    getTheme: () => theme,
+    setTheme: (next) => {
+      theme = next
+    },
+    saveToken: async (account, token) => {
+      if (options.failKeyring) throw new Error("OS keychain locked")
+      tokens.set(account, token)
+    }
+  }
   return {
     tokens,
-    store: {
-      getTheme: () => theme,
-      setTheme: (next) => {
-        theme = next
-      },
-      saveToken: async (account, token) => {
-        if (options.failKeyring) throw new Error("OS keychain locked")
-        tokens.set(account, token)
-      }
-    }
+    store
   }
 }
 

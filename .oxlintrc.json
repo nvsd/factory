@@ -29,6 +29,13 @@
     "eslint/no-empty-pattern": "error",
     "eslint/no-new": "error",
     "eslint/no-unsafe-optional-chaining": "error",
+    "eslint/no-restricted-globals": [
+      "error",
+      {
+        "name": "Reflect",
+        "message": "Use typed property access or direct invocation. Suppress this rule only for genuine reflection."
+      }
+    ],
     "eslint/no-unneeded-ternary": "error",
     "eslint/no-unused-vars": [
       "error",
@@ -44,15 +51,19 @@
     "react/no-object-type-as-default-prop": "off",
     "react/jsx-no-constructed-context-values": "off",
     "react/react-in-jsx-scope": "off",
+    "react/globals": "error",
+    "react/hooks": "error",
     "react/memo-dependencies": "error",
     "react/purity": "error",
     "react/refs": "error",
     "react/exhaustive-effect-dependencies": "error",
     "react/set-state-in-effect": "error",
+    "react/set-state-in-render": "error",
     "react/immutability": "error",
     "react/no-array-index-key": "error",
     "react/no-unstable-nested-components": "error",
     "react/static-components": "error",
+    "react/unsupported-syntax": "error",
     "react/capitalized-calls": "error",
     "eslint/no-shadow": "off",
     "eslint/no-await-in-loop": "off",
@@ -91,32 +102,51 @@
     "effecttsgo/nested-effect-gen-yield": "error",
     "effecttsgo/prefer-schema-tagged-error": "error",
     "effecttsgo/prefer-schema-type-property": "error",
+    "factory/no-chained-type-assertions": "error",
+    "factory/no-dom-test-environment": "error",
     "factory/no-effect-run-in-modules": "error",
+    "factory/no-em-dash-copy": "error",
+    "factory/no-frame-waits-in-browser-tests": "error",
     "factory/no-handwritten-domain-types": "error",
     "factory/no-hookless-use-function": "error",
     "factory/no-inline-schema-compile": "error",
+    "factory/no-known-value-widening": "error",
     "factory/no-low-value-comments": "error",
     "factory/no-manual-effect-error-tag": "error",
+    "factory/no-manual-effect-runtime-in-tests": "error",
     "factory/no-manual-memo": "error",
     "factory/no-manual-tag-comparison": "error",
     "factory/no-manual-tagged-construction": "error",
     "factory/no-mock-soup-in-tests": "error",
     "factory/no-native-title-tooltip": "error",
     "factory/no-node-globals-in-runtime": "error",
+    "factory/no-object-parameters": "error",
     "factory/no-optional-env": "error",
+    "factory/no-outset-state-indicators": "error",
     "factory/no-polling-loop-in-tests": "error",
+    "factory/no-raw-resize-observer": "error",
     "factory/no-real-time-wait-in-tests": "error",
+    "factory/no-reduce-accumulator-copy": "error",
     "factory/no-service-constructor-imports": "error",
+    "factory/no-sparkles-icon": "error",
     "factory/no-test-in-loop": "error",
     "factory/no-test-timeout-or-unreasoned-skip": "error",
     "factory/no-unbounded-retry": "error",
+    "factory/no-unknown-parameters": "error",
+    "factory/no-unknown-returns": "error",
+    "factory/no-unknown-type-aliases": "error",
     "factory/no-unreasoned-state-sync": "error",
+    "factory/no-unsafe-dictionary-type": "error",
+    "factory/no-unscoped-has": "error",
     "factory/no-wall-clock-in-tests": "error",
+    "factory/no-widen-then-assert": "error",
     "factory/prefer-catch-tags": "error",
     "factory/prefer-effect-fn": "error",
     "factory/prefer-effect-match": "error",
     "factory/prefer-redacted-config": "error",
+    "factory/require-centered-scroll-gutter": "error",
     "factory/require-error-cause": "error",
+    "factory/require-safety-comment-for-type-assertion": "error",
     "factory/require-suppression-reason": "error"
   },
   "overrides": [
@@ -164,13 +194,102 @@
     },
     {
       "files": [
+        "apps/web/src/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        "react/preserve-manual-memoization": "error",
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/apps/server/**",
+                  "**/packages/db/**",
+                  "@*/db",
+                  "@*/db/*",
+                  "drizzle-orm",
+                  "drizzle-orm/*",
+                  "pg",
+                  "@electric-sql/pglite"
+                ],
+                "message": "Client code must not import server or database internals; share wire types through packages/contracts."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/contracts/src/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/apps/**",
+                  "**/packages/db/**",
+                  "@*/db",
+                  "@*/db/*",
+                  "drizzle-orm",
+                  "drizzle-orm/*",
+                  "pg",
+                  "react",
+                  "react-dom"
+                ],
+                "message": "packages/contracts must remain pure wire contracts depending only on effect."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/server/src/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/apps/web/**",
+                  "**/apps/desktop/**",
+                  "react",
+                  "react-dom"
+                ],
+                "message": "Server code must not import client UI modules."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
         "packages/oxlint-plugin/**"
       ],
       "rules": {
+        "eslint/no-restricted-globals": "off",
         "typescript/no-non-null-assertion": "off",
         "typescript/no-unnecessary-type-assertion": "off",
+        "factory/no-dom-test-environment": "off",
+        "factory/no-known-value-widening": "off",
         "factory/no-low-value-comments": "off",
-        "factory/no-handwritten-domain-types": "off"
+        "factory/no-handwritten-domain-types": "off",
+        "factory/no-object-parameters": "off",
+        "factory/no-unknown-parameters": "off",
+        "factory/no-unknown-returns": "off",
+        "factory/no-unknown-type-aliases": "off",
+        "factory/no-unsafe-dictionary-type": "off",
+        "factory/no-em-dash-copy": "off",
+        "factory/require-safety-comment-for-type-assertion": "off"
       }
     },
     {
@@ -216,11 +335,22 @@
         "eval/**"
       ],
       "rules": {
-        "factory/no-handwritten-domain-types": "off"
+        "factory/no-handwritten-domain-types": "off",
+        "factory/no-em-dash-copy": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.{test,spec}.{ts,tsx}"
+      ],
+      "rules": {
+        "factory/require-disposable-render": "error"
       }
     }
   ],
   "ignorePatterns": [
+    ".repos/**",
+    ".factory/**",
     "examples/**",
     "dist/**",
     "coverage/**"

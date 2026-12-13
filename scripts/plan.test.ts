@@ -8,14 +8,16 @@ import { join } from "node:path"
 import { brief } from "./plan.ts"
 import { main } from "./start.ts"
 
-it("brief validates input and stays focused on outcomes", () => {
-  expect(Exit.isFailure(Effect.runSyncExit(brief(" ")))).toBe(true)
-  expect(Exit.isFailure(Effect.runSyncExit(brief("Line 1\nLine 2")))).toBe(true)
-  const text = Effect.runSync(brief("Demo"))
-  expect(text).toContain("# Demo")
-  expect(text).toContain("## Outcomes")
-  expect(text).toContain("## First demo")
-})
+it.effect("brief validates input and stays focused on outcomes", () =>
+  Effect.gen(function* () {
+    expect(Exit.isFailure(yield* Effect.exit(brief(" ")))).toBe(true)
+    expect(Exit.isFailure(yield* Effect.exit(brief("Line 1\nLine 2")))).toBe(true)
+    const text = yield* brief("Demo")
+    expect(text).toContain("# Demo")
+    expect(text).toContain("## Outcomes")
+    expect(text).toContain("## First demo")
+  })
+)
 
 it.effect("main reports guidance through Console when creating a brief", () =>
   Effect.gen(function* () {

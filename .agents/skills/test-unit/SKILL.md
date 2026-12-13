@@ -13,4 +13,8 @@ Start with the owning package's test command, narrowing to one file or case firs
 
 For console output, provide TestConsole to the operation and read its lines inside the same Effect. For process exit behavior, launch the actual CLI in an isolated directory. For service behavior, share the test layer only for the lifetime of that test.
 
+- Use `TestClock.withLive(...)` when testing timer contracts alongside real file or process I/O.
+- Capture `Effect.context()` and run callbacks with `Effect.runPromiseWith(context)` so nested effects inherit the test `Clock` instead of falling back to wall-clock time.
+- Windows CI portability: normalize temp paths with `fs.realpathSync.native` (8.3 short paths), assert port release instead of re-binding ephemeral ports, avoid relying on catching `SIGTERM`, and check flakes with repeated or randomized runs rather than retries.
+
 Run the narrow case, then its neighboring suite. If the failure vanishes only with isolation or retries, keep investigating the shared state. Report a timing observation separately from a correctness assertion.

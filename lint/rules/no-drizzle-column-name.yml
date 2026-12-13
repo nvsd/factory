@@ -1,0 +1,31 @@
+id: no-drizzle-column-name
+language: Tsx
+severity: error
+message: Use snake_case object keys instead of explicit Drizzle string column names.
+files: ["**/schema.ts", "**/*.sql.ts", "**/sql.ts"]
+ignores: ["**/node_modules/**", "examples/**", "dist/**", "coverage/**"]
+rule:
+  any:
+    - pattern: text($NAME)
+    - pattern: text($NAME, $$$ARGS)
+    - pattern: integer($NAME)
+    - pattern: integer($NAME, $$$ARGS)
+    - pattern: bigint($NAME)
+    - pattern: bigint($NAME, $$$ARGS)
+    - pattern: boolean($NAME)
+    - pattern: boolean($NAME, $$$ARGS)
+    - pattern: timestamp($NAME)
+    - pattern: timestamp($NAME, $$$ARGS)
+    - pattern: jsonb($NAME)
+    - pattern: jsonb($NAME, $$$ARGS)
+    - pattern: uuid($NAME)
+    - pattern: uuid($NAME, $$$ARGS)
+    - pattern: real($NAME)
+    - pattern: real($NAME, $$$ARGS)
+    - pattern: numeric($NAME)
+    - pattern: numeric($NAME, $$$ARGS)
+    - pattern: blob($NAME)
+    - pattern: blob($NAME, $$$ARGS)
+constraints:
+  NAME:
+    kind: string

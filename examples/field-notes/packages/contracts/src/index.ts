@@ -220,10 +220,32 @@ export const DesktopIpcResponse = Schema.Union([
 ])
 export type DesktopIpcResponse = typeof DesktopIpcResponse.Type
 
-export const decodeNote = Schema.decodeUnknownSync(Note)
-export const decodeNoteList = Schema.decodeUnknownSync(Schema.Array(Note))
-export const decodeSearchNotesResult = Schema.decodeUnknownSync(SearchNotesResult)
-export const decodeHealthResponse = Schema.decodeUnknownSync(HealthResponse)
+export const AuthSession = Schema.Struct({
+  userId: UserId
+})
+export type AuthSession = typeof AuthSession.Type
+
+export const NotesSearchParams = Schema.Struct({
+  filter: Schema.Literals(["active", "archived"]),
+  noteId: Schema.optional(Schema.String),
+  q: Schema.optional(Schema.String)
+})
+export type NotesSearchParams = typeof NotesSearchParams.Type
+
+export const NotesSearchRawInput = Schema.Struct({
+  filter: Schema.optional(Schema.String),
+  noteId: Schema.optional(Schema.String),
+  q: Schema.optional(Schema.String)
+})
+export type NotesSearchRawInput = typeof NotesSearchRawInput.Type
+
+export const decodeNote = Schema.decodeUnknownEffect(Note)
+export const decodeNoteList = Schema.decodeUnknownEffect(Schema.Array(Note))
+export const decodeSearchNotesResult = Schema.decodeUnknownEffect(SearchNotesResult)
+export const decodeHealthResponse = Schema.decodeUnknownEffect(HealthResponse)
+export const decodeNoteListPromise = Schema.decodeUnknownPromise(Schema.Array(Note))
+export const decodeSearchNotesResultPromise = Schema.decodeUnknownPromise(SearchNotesResult)
+export const decodeAuthSessionPromise = Schema.decodeUnknownPromise(AuthSession)
 export const decodeCreateNote = Schema.decodeUnknownEffect(CreateNoteInput)
 export const decodeUpdateNote = Schema.decodeUnknownEffect(UpdateNoteInput)
 export const decodeArchiveNote = Schema.decodeUnknownEffect(ArchiveNoteInput)

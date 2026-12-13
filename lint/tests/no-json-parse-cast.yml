@@ -1,0 +1,10 @@
+id: no-json-parse-cast
+valid:
+  - 'const data = Schema.decodeUnknownSync(Schema.fromJsonString(Payload))(raw)'
+  - 'const parsed = decode(JSON.parse(raw))'
+  - 'const value = JSON.parse(raw)'
+invalid:
+  - 'const data = JSON.parse(raw) as Payload'
+  - 'const data = JSON.parse(raw, reviver) as Payload'
+  - 'const data = (JSON.parse(raw)) as Payload'
+  - 'const data = JSON.parse(raw) as unknown as Payload'

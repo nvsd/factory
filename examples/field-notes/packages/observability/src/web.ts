@@ -1,20 +1,25 @@
 import * as SentryReact from "@sentry/react"
+import { Option, Schema } from "effect"
 import posthogBrowser from "posthog-js"
-import { scrubRecord } from "./index.ts"
+import { decodeTelemetryRecordOption, scrubRecord, type TelemetryRecord } from "./index.ts"
 
-export interface WebTelemetryConfig {
-  readonly sentryDsn: string
-  readonly posthogKey: string
-  readonly posthogHost: string
-  readonly environment: string
-}
+export const WebTelemetryConfig = Schema.Struct({
+  sentryDsn: Schema.String,
+  posthogKey: Schema.String,
+  posthogHost: Schema.String,
+  environment: Schema.String
+})
+export type WebTelemetryConfig = typeof WebTelemetryConfig.Type
 
 export function initWebTelemetry(config: WebTelemetryConfig): void {
   SentryReact.init({
     dsn: config.sentryDsn,
     environment: config.environment,
     beforeSend(event) {
-      if (event.extra) event.extra = scrubRecord(event.extra)
+      if (event.extra) {
+        const parsed = decodeTelemetryRecordOption(event.extra)
+        event.extra = Option.isSome(parsed) ? scrubRecord(parsed.value) : { redacted: "[non-json-extra]" }
+      }
       if (event.user?.email) delete event.user.email
       return event
     }
@@ -26,6 +31,6 @@ export function initWebTelemetry(config: WebTelemetryConfig): void {
   })
 }
 
-export function trackWebEvent(event: string, properties: Readonly<Record<string, unknown>> = {}): void {
+export function trackWebEvent(event: string, properties: TelemetryRecord = {}): void {
   posthogBrowser.capture(event, scrubRecord(properties))
 }

@@ -1,0 +1,9 @@
+id: no-json-parse-cast
+language: Tsx
+severity: error
+message: Prefer Effect Schema JSON decoding (Schema.fromJsonString) over JSON.parse casts.
+ignores: ["**/node_modules/**", "examples/**", "dist/**", "coverage/**"]
+rule:
+  any:
+    - pattern: JSON.parse($$$ARGS) as $TYPE
+    - pattern: (JSON.parse($$$ARGS)) as $TYPE

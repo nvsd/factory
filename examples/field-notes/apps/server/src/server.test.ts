@@ -20,13 +20,23 @@ function failedTag<A, E>(exit: Exit.Exit<A, E>): string | undefined {
   if (!Exit.isFailure(exit)) return undefined
   const squashed = Cause.squash(exit.cause)
   if (typeof squashed === "object" && squashed !== null && "_tag" in squashed) {
-    const tag = (squashed as { readonly _tag: unknown })._tag
-    return typeof tag === "string" ? tag : undefined
+    return typeof squashed._tag === "string" ? squashed._tag : undefined
   }
   return undefined
 }
 
-it.effect("Better Auth signs up users, enforces auth, and isolates notes via effect/rpc", () =>
+function makeTestWorkerEnv(): WorkerEnv {
+  return {
+    // SAFETY: Health route tests do not invoke Hyperdrive or R2 bindings.
+    HYPERDRIVE: {} as Hyperdrive,
+    // SAFETY: Health route tests do not invoke Hyperdrive or R2 bindings.
+    ATTACHMENTS: {} as R2Bucket,
+    SENTRY_DSN: "https://test@sentry.invalid/1",
+    ENVIRONMENT: "test"
+  }
+}
+
+it.effect("OpenAuth signs up and signs in users, enforces auth, and isolates notes via effect/rpc", () =>
   Effect.gen(function* () {
     const { db } = yield* testPgliteDb
     const auth = createAuth({
@@ -35,37 +45,49 @@ it.effect("Better Auth signs up users, enforces auth, and isolates notes via eff
       baseURL: "http://localhost:3000"
     })
 
-    const signUpA = yield* Effect.tryPromise({
-      try: () =>
-        auth.api.signUpEmail({
-          body: {
-            email: "alice@fieldnotes.test",
-            password: "correct-horse-battery-staple",
-            name: "Alice"
-          },
-          returnHeaders: true
-        }),
-      catch: String
+    const signUpA = yield* auth.signUpEmail({
+      email: "alice@fieldnotes.test",
+      password: "correct-horse-battery-staple",
+      name: "Alice"
     })
 
     const cookieA = signUpA.headers.get("set-cookie") ?? ""
+    expect(cookieA).toContain("HttpOnly")
     const headersA = new Headers({ cookie: cookieA })
     const userIdA = yield* requireSessionUserId(auth, headersA)
-    expect(userIdA).toBe(signUpA.response.user.id)
+    expect(userIdA).toBe(signUpA.user.id)
+
+    const bearerHeadersA = new Headers({
+      authorization: `Bearer ${signUpA.tokens.access_token}`
+    })
+    expect(yield* requireSessionUserId(auth, bearerHeadersA)).toBe(signUpA.user.id)
+
+    const signInA = yield* auth.signInEmail({
+      email: "alice@fieldnotes.test",
+      password: "correct-horse-battery-staple"
+    })
+    expect(signInA.user.id).toBe(signUpA.user.id)
+
+    const badPassExit = yield* Effect.exit(
+      auth.signInEmail({
+        email: "alice@fieldnotes.test",
+        password: "wrong-password"
+      })
+    )
+    expect(failedTag(badPassExit)).toBe("UnauthorizedError")
 
     const unauthExit = yield* Effect.exit(requireSessionUserId(auth, new Headers()))
     expect(failedTag(unauthExit)).toBe("UnauthorizedError")
 
-    const signUpB = yield* Effect.tryPromise({
-      try: () =>
-        auth.api.signUpEmail({
-          body: {
-            email: "bob@fieldnotes.test",
-            password: "another-strong-password-123",
-            name: "Bob"
-          }
-        }),
-      catch: String
+    const tamperedExit = yield* Effect.exit(
+      requireSessionUserId(auth, new Headers({ cookie: "field_notes_access_token=tampered.jwt.token" }))
+    )
+    expect(failedTag(tamperedExit)).toBe("UnauthorizedError")
+
+    const signUpB = yield* auth.signUpEmail({
+      email: "bob@fieldnotes.test",
+      password: "another-strong-password-123",
+      name: "Bob"
     })
 
     const storeLayer = makeNotesStoreLayer(db)
@@ -195,23 +217,21 @@ it.effect("FieldNotesApi HTTP handler and Cloudflare Worker serve health, CRUD, 
       secret: "http-secret-must-be-at-least-32-characters-long",
       baseURL: "http://localhost:3000"
     })
-    const user = yield* Effect.tryPromise({
-      try: () =>
-        auth.api.signUpEmail({
-          body: { email: "http@fieldnotes.test", password: "password-123456789", name: "HTTP User" }
-        }),
-      catch: String
+    const signUpHttp = yield* auth.signUpEmail({
+      email: "http@fieldnotes.test",
+      password: "password-123456789",
+      name: "HTTP User"
     })
 
     const webApp = makeFieldNotesWebHandler(
       makeNotesStoreLayer(db),
-      Layer.succeed(CurrentActor, { userId: user.user.id })
+      Layer.succeed(CurrentActor, { userId: signUpHttp.user.id })
     )
     yield* Effect.addFinalizer(() => Effect.promise(() => webApp.dispose()))
 
     const healthRes = yield* Effect.promise(() => webApp.handler(new Request("http://localhost/api/health")))
     expect(healthRes.status).toBe(200)
-    expect(decodeHealthResponse(yield* Effect.promise(() => healthRes.json())).ok).toBe(true)
+    expect((yield* decodeHealthResponse(yield* Effect.promise(() => healthRes.json()))).ok).toBe(true)
 
     const createRes = yield* Effect.promise(() =>
       webApp.handler(
@@ -228,7 +248,7 @@ it.effect("FieldNotesApi HTTP handler and Cloudflare Worker serve health, CRUD, 
       )
     )
     expect(createRes.status).toBe(200)
-    const created = decodeNote(yield* Effect.promise(() => createRes.json()))
+    const created = yield* decodeNote(yield* Effect.promise(() => createRes.json()))
     expect(created.revision).toBe(1)
 
     const patchRes = yield* Effect.promise(() =>
@@ -247,14 +267,14 @@ it.effect("FieldNotesApi HTTP handler and Cloudflare Worker serve health, CRUD, 
       )
     )
     expect(patchRes.status).toBe(200)
-    const patched = decodeNote(yield* Effect.promise(() => patchRes.json()))
+    const patched = yield* decodeNote(yield* Effect.promise(() => patchRes.json()))
     expect(patched.title).toBe("HTTP patched note")
     expect(patched.archived).toBe(true)
     expect(patched.revision).toBe(3)
 
     const listRes = yield* Effect.promise(() => webApp.handler(new Request("http://localhost/api/notes")))
     expect(listRes.status).toBe(200)
-    expect(decodeNoteList(yield* Effect.promise(() => listRes.json()))).toHaveLength(1)
+    expect(yield* decodeNoteList(yield* Effect.promise(() => listRes.json()))).toHaveLength(1)
 
     const searchRes = yield* Effect.promise(() =>
       webApp.handler(
@@ -266,20 +286,15 @@ it.effect("FieldNotesApi HTTP handler and Cloudflare Worker serve health, CRUD, 
       )
     )
     expect(searchRes.status).toBe(200)
-    expect(decodeSearchNotesResult(yield* Effect.promise(() => searchRes.json())).total).toBe(1)
+    expect((yield* decodeSearchNotesResult(yield* Effect.promise(() => searchRes.json()))).total).toBe(1)
 
-    const workerEnv: WorkerEnv = {
-      HYPERDRIVE: {} as Hyperdrive,
-      ATTACHMENTS: {} as R2Bucket,
-      SENTRY_DSN: "https://test@sentry.invalid/1",
-      ENVIRONMENT: "test"
-    }
+    const workerEnv = makeTestWorkerEnv()
     const workerHealth = yield* Effect.promise(() =>
       workerHandler.fetch(new Request("https://field-notes.example/api/health"), workerEnv)
     )
     expect(workerHealth.status).toBe(200)
     expect(workerHealth.headers.get("x-field-notes-env")).toBe("test")
-    expect(decodeHealthResponse(yield* Effect.promise(() => workerHealth.json())).runtime).toBe(
+    expect((yield* decodeHealthResponse(yield* Effect.promise(() => workerHealth.json()))).runtime).toBe(
       "cloudflare-workers"
     )
   })
@@ -295,12 +310,10 @@ it.effect(
         secret: "property-secret-must-be-at-least-32-characters",
         baseURL: "http://localhost:3000"
       })
-      const user = yield* Effect.tryPromise({
-        try: () =>
-          auth.api.signUpEmail({
-            body: { email: "prop@fieldnotes.test", password: "password-123456789", name: "Prop" }
-          }),
-        catch: String
+      const signedUpProp = yield* auth.signUpEmail({
+        email: "prop@fieldnotes.test",
+        password: "password-123456789",
+        name: "Prop"
       })
 
       const store = yield* NotesStore.pipe(Effect.provide(makeNotesStoreLayer(db)))
@@ -316,7 +329,7 @@ it.effect(
       yield* Effect.forEach(samples, (commands, runIndex) =>
         Effect.gen(function* () {
           const noteId = `prop-note-${runIndex}`
-          const created = yield* store.create(user.user.id, {
+          const created = yield* store.create(signedUpProp.user.id, {
             id: noteId,
             operationId: `${noteId}-create`,
             title: "Initial",
@@ -328,14 +341,14 @@ it.effect(
             const opId = `${noteId}-op-${step}`
             const execute = () =>
               cmd.kind === "update"
-                ? store.update(user.user.id, {
+                ? store.update(signedUpProp.user.id, {
                     id: noteId,
                     operationId: opId,
                     expectedRevision: revision,
                     title: cmd.title,
                     bodyHtml: `<p>${cmd.title.trim()}</p>`
                   })
-                : store.setArchived(user.user.id, {
+                : store.setArchived(signedUpProp.user.id, {
                     id: noteId,
                     operationId: opId,
                     expectedRevision: revision,
@@ -356,12 +369,7 @@ it.effect(
 it.effect("enforces Worker HSTS headers and raw-SQL composite tenant foreign keys", () =>
   Effect.gen(function* () {
     const res = yield* Effect.promise(() =>
-      workerHandler.fetch(new Request("https://fieldnotes.example/api/health"), {
-        HYPERDRIVE: {} as Hyperdrive,
-        ATTACHMENTS: {} as R2Bucket,
-        SENTRY_DSN: "https://test@sentry.invalid/1",
-        ENVIRONMENT: "test"
-      })
+      workerHandler.fetch(new Request("https://fieldnotes.example/api/health"), makeTestWorkerEnv())
     )
     expect(res.status).toBe(200)
     expect(res.headers.get("Strict-Transport-Security")).toBe("max-age=63072000; includeSubDomains; preload")
@@ -387,7 +395,7 @@ it.effect("enforces Worker HSTS headers and raw-SQL composite tenant foreign key
            VALUES ('u-b', 'op-x', 'n-a', 'hash')`
         )
         .then(() => undefined)
-        .catch((err: unknown) => err)
+        .catch((cause) => String(cause))
     )
     expect(String(crossErr)).toMatch(/foreign key/iu)
   })

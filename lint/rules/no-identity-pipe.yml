@@ -1,0 +1,13 @@
+id: no-identity-pipe
+language: Tsx
+severity: error
+message: Remove identity callbacks from pipe calls.
+ignores: ["**/node_modules/**", "examples/**", "dist/**", "coverage/**"]
+rule:
+  any:
+    - pattern: $RECEIVER.pipe(($VALUE) => $VALUE)
+    - pattern: $RECEIVER.pipe($VALUE => $VALUE)
+    - pattern: "$RECEIVER.pipe(($VALUE: $TYPE) => $VALUE)"
+    - pattern: $RECEIVER.pipe(($VALUE) => { return $VALUE })
+    - pattern: $RECEIVER.pipe($VALUE => { return $VALUE })
+    - pattern: "$RECEIVER.pipe(($VALUE: $TYPE) => { return $VALUE })"

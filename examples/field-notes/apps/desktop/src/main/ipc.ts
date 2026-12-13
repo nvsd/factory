@@ -1,5 +1,5 @@
 import { decodeDesktopIpcRequest, type DesktopIpcResponse } from "@field-notes/contracts"
-import { Effect } from "effect"
+import { Effect, type Schema } from "effect"
 
 export type DesktopTheme = "system" | "light" | "dark"
 
@@ -22,7 +22,7 @@ export function isTrustedSenderUrl(url: string): boolean {
 
 export const handleDesktopIpc = Effect.fn("Desktop.handleIpc")(function* (
   senderUrl: string,
-  rawPayload: unknown,
+  rawPayload: Schema.Json,
   store: DesktopPrefsStore
 ): Effect.fn.Return<DesktopIpcResponse> {
   if (!isTrustedSenderUrl(senderUrl)) {

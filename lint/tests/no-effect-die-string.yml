@@ -1,0 +1,10 @@
+id: no-effect-die-string
+valid:
+  - 'Effect.die(new Error("unreachable"))'
+  - 'Effect.die(cause)'
+  - 'Effect.fail("not found")'
+invalid:
+  - 'Effect.die("unreachable")'
+  - "Effect.die('unreachable')"
+  - 'Effect.die(`unreachable`)'
+  - 'Effect.die(`unexpected state: ${state}`)'

@@ -2,9 +2,6 @@
   "semi": false,
   "printWidth": 110,
   "trailingComma": "none",
-  "ignorePatterns": [
-    "examples/**",
-    "dist/**",
-    "coverage/**"
-  ]
+  "sortPackageJson": {},
+  "ignorePatterns": [".repos/**", ".factory/**", "examples/**", "dist/**", "coverage/**"]
 }

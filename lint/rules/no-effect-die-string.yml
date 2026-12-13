@@ -1,0 +1,12 @@
+id: no-effect-die-string
+language: Tsx
+severity: error
+message: Pass an Error instance (e.g. new Error(...)) to Effect.die so stack traces are preserved.
+ignores: ["**/node_modules/**", "examples/**", "dist/**", "coverage/**"]
+rule:
+  pattern: Effect.die($MSG)
+constraints:
+  MSG:
+    any:
+      - kind: string
+      - kind: template_string

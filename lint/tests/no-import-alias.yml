@@ -1,0 +1,15 @@
+id: no-import-alias
+valid:
+  - 'import { foo } from "./foo"'
+  - 'import type { Foo } from "./foo"'
+  - 'import foo from "./foo"'
+  - 'import * as Effect from "effect/Effect"'
+  - 'export { foo as bar } from "./foo"'
+  - 'import type { Plugin as EffectPlugin } from "./foo"'
+  - "import type { Foo as Bar, Baz } from './foo'"
+invalid:
+  - 'import { foo as bar } from "./foo"'
+  - 'import { baz, foo as bar } from "./foo"'
+  - 'import { foo as bar, baz } from "./foo"'
+  - 'import { type Foo as Bar, baz } from "./foo"'
+  - 'import { type Foo as Bar } from "./foo"'
