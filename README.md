@@ -1,6 +1,6 @@
 # Factory
 
-Build with Bun, Bun workspaces, strict TypeScript, Effect, React, Electron and Better Auth. Start with one person and something they should be able to accomplish.
+Build with Bun, Bun workspaces, strict TypeScript, Effect, React, Electron and OpenAuth. Start with one person and something they should be able to accomplish.
 
 Use this repository as a template. Give your agent [the setup prompt](SETUP.md) and an idea. Include any references you want considered. Ask for a build in the same message if you're ready.
 
@@ -10,7 +10,7 @@ Factory ships one opinionated base stack documented in [docs/stack.md](docs/stac
 
 - **Runtime & workspaces** — Bun, Bun workspaces, strict TypeScript 7, Effect 4 (`effect/Schema`, `effect/rpc`, `effect/http-api`, `@effect/sql-pg`, `@effect/sql-sqlite-bun`, `@effect/sql-sqlite-do`), Drizzle + PGlite
 - **Web & desktop** — React + React Compiler, Vite, Tailwind v4, Base UI, TanStack Router, TanStack DB (default for instant local-first UX) + TanStack Query (fallback), LegendList, Tiptap, Electron + `electron-vite` + `electron-builder`
-- **Cloud, IaC & auth** — Effect-native Alchemy v2 (`@alchemy.run/cloudflare`, `@alchemy.run/planetscale`, `@alchemy.run/drizzle`), Cloudflare Workers/Durable Objects/R2/Queues/Workflows/AI Gateway/Flagship + `cf` CLI (never `wrangler`), PlanetScale via Cloudflare Hyperdrive, and Better Auth (no Clerk; mobile is left out for now)
+- **Cloud, IaC & auth** — Effect-native Alchemy v2 (`@alchemy.run/cloudflare`, `@alchemy.run/planetscale`, `@alchemy.run/drizzle`), Cloudflare Workers/Durable Objects/R2/Queues/Workflows/AI Gateway/Flagship + `cf` CLI (never `wrangler`), PlanetScale via Cloudflare Hyperdrive, and OpenAuth (`@openauthjs/openauth` Worker + KV, Google + email/password/code; see [docs/auth.md](docs/auth.md); no Clerk, no Better Auth; mobile is left out for now)
 - **Observability & analytics** — PostHog, Sentry (`@sentry/react`, `@sentry/electron`, `@sentry/cloudflare`), Cloudflare Workers Observability (Logs & Traces), and `@effect/opentelemetry`
 - **Lint & checks** — `@effect/tsgo`, type-aware Oxlint (`effecttsgo`, React, Unicorn, plus [packages/oxlint-plugin](packages/oxlint-plugin/index.ts)), Oxfmt, Knip, `ast-grep` and Vitest (`@effect/vitest`)
 

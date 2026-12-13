@@ -142,6 +142,7 @@
         "**/benchmark.ts",
         "**/cli.ts",
         "**/worker.ts",
+        "**/authWorker.ts",
         "**/main.tsx",
         "apps/desktop/src/main/index.ts"
       ],
