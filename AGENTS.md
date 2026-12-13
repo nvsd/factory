@@ -35,6 +35,8 @@ Open the matching `.agents/skills/<name>/SKILL.md` when the task calls for it. R
 | Decide whether to prevent an issue | `audit-safeguard` before adding any rule, check, or doc |
 | Audit a restriction, gate, or permission | `audit-restriction` before blocking security, features, AI, or agent capabilities |
 | Audit types, unions, and seam parsing | `audit-types` for Effect Schema parsing, discriminated unions, and exhaustive matching |
+| Audit infrastructure and system design | `audit-system-design` for per-component doc/connection loops and cohesive system review |
+| Audit codebase architecture and seams | `audit-architecture` for per-module doc/dependency loops and cohesive repo review |
 | Choose coverage or implement a test | `test-strategy` for the decision, `test-unit` for Vitest and Effect techniques |
 | Verify visible behavior | `test-app` for local setup, then `test-browser`, `test-component` or `test-desktop` for the affected surface |
 | Review interaction details | `ui-accessibility`, `ui-focus-states` or `ui-rtl` |
