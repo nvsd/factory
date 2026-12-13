@@ -1,7 +1,8 @@
 {
   "$schema": "./node_modules/@effect/tsgo/oxlint-schema.json",
   "extends": [
-    "./node_modules/@effect/tsgo/oxlint-presets/strict.json"
+    "./node_modules/@effect/tsgo/oxlint-presets/strict.json",
+    "./node_modules/@effect/tsgo/oxlint-presets/effect-native.json"
   ],
   "plugins": [
     "eslint",
@@ -86,21 +87,10 @@
     "effecttsgo/effect-try-without-catch": "error",
     "effecttsgo/extends-native-error": "error",
     "effecttsgo/for-loop-push-to-for-each": "error",
-    "effecttsgo/global-console-in-effect": "error",
-    "effecttsgo/global-date-in-effect": "error",
-    "effecttsgo/global-fetch-in-effect": "error",
-    "effecttsgo/global-json-in-effect": "error",
-    "effecttsgo/global-random-in-effect": "error",
-    "effecttsgo/global-timers-in-effect": "error",
-    "effecttsgo/instance-of-schema": "error",
     "effecttsgo/missing-effect-service-dependency": "error",
     "effecttsgo/nested-effect-gen-yield": "error",
-    "effecttsgo/node-builtin-import": "error",
     "effecttsgo/prefer-schema-tagged-error": "error",
     "effecttsgo/prefer-schema-type-property": "error",
-    "effecttsgo/process-env-in-effect": "error",
-    "effecttsgo/promise-all-in-effect": "error",
-    "effecttsgo/promise-race-in-effect": "error",
     "factory/no-effect-run-in-modules": "error",
     "factory/no-handwritten-domain-types": "error",
     "factory/no-hookless-use-function": "error",
@@ -156,7 +146,8 @@
         "apps/desktop/src/main/index.ts"
       ],
       "rules": {
-        "factory/no-effect-run-in-modules": "off"
+        "factory/no-effect-run-in-modules": "off",
+        "effecttsgo/strict-effect-provide": "off"
       }
     },
     {
@@ -191,14 +182,30 @@
         "eval/**"
       ],
       "rules": {
+        "effecttsgo/async-function": "off",
+        "effecttsgo/crypto-random-uuid": "off",
+        "effecttsgo/crypto-random-uuid-in-effect": "off",
+        "effecttsgo/global-console": "off",
         "effecttsgo/global-console-in-effect": "off",
+        "effecttsgo/global-date": "off",
         "effecttsgo/global-date-in-effect": "off",
+        "effecttsgo/global-fetch": "off",
         "effecttsgo/global-fetch-in-effect": "off",
+        "effecttsgo/global-json": "off",
         "effecttsgo/global-json-in-effect": "off",
+        "effecttsgo/global-random": "off",
         "effecttsgo/global-random-in-effect": "off",
+        "effecttsgo/global-timers": "off",
         "effecttsgo/global-timers-in-effect": "off",
+        "effecttsgo/new-promise": "off",
+        "effecttsgo/prefer-effect-array": "off",
+        "effecttsgo/prefer-effect-number": "off",
+        "effecttsgo/prefer-effect-record": "off",
+        "effecttsgo/prefer-effect-string": "off",
+        "effecttsgo/process-env": "off",
         "effecttsgo/process-env-in-effect": "off",
-        "effecttsgo/promise-race-in-effect": "off"
+        "effecttsgo/promise-race-in-effect": "off",
+        "effecttsgo/schema-sync": "off"
       }
     },
     {
