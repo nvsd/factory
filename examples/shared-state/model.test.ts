@@ -28,9 +28,8 @@ function deliver(history: Entry[], { actor, id, title, revision }: typeof Edit.T
 }
 
 test("duplicate, stale and reordered deliveries agree with accepted history", () => {
-  const seed = Number(process.env.FC_SEED ?? 1729)
-  const numRuns = Number(process.env.FC_RUNS ?? 200)
-  if (!Number.isInteger(seed) || !Number.isSafeInteger(numRuns) || numRuns < 1) throw Error("Invalid generator settings")
+  const seed = 1729
+  const numRuns = 200
   fc.assert(fc.property(fc.array(message, { minLength: 1, maxLength: 50 }), events =>
     Effect.runSync(Effect.scoped(Effect.gen(function* () {
       const store = yield* openStore()
@@ -45,5 +44,5 @@ test("duplicate, stale and reordered deliveries agree with accepted history", ()
         deepStrictEqual(yield* store.rename(actor, input), expected)
         deepStrictEqual(yield* store.read, current)
       }
-    })))), { seed, numRuns, path: process.env.FC_PATH ?? "" })
+    })))), { seed, numRuns })
 }, 30000)

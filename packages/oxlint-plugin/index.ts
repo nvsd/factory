@@ -11,6 +11,7 @@ import noManualTaggedConstruction from "./rules/no-manual-tagged-construction.ts
 import noMockSoupInTests from "./rules/no-mock-soup-in-tests.ts"
 import noNativeTitleTooltip from "./rules/no-native-title-tooltip.ts"
 import noNodeGlobalsInRuntime from "./rules/no-node-globals-in-runtime.ts"
+import noOptionalEnv from "./rules/no-optional-env.ts"
 import noPollingLoopInTests from "./rules/no-polling-loop-in-tests.ts"
 import noRealTimeWaitInTests from "./rules/no-real-time-wait-in-tests.ts"
 import noServiceConstructorImports from "./rules/no-service-constructor-imports.ts"
@@ -42,6 +43,7 @@ export default definePlugin({
     "no-mock-soup-in-tests": noMockSoupInTests,
     "no-native-title-tooltip": noNativeTitleTooltip,
     "no-node-globals-in-runtime": noNodeGlobalsInRuntime,
+    "no-optional-env": noOptionalEnv,
     "no-polling-loop-in-tests": noPollingLoopInTests,
     "no-real-time-wait-in-tests": noRealTimeWaitInTests,
     "no-service-constructor-imports": noServiceConstructorImports,

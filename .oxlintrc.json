@@ -171,6 +171,7 @@
     "factory/no-mock-soup-in-tests": "error",
     "factory/no-native-title-tooltip": "error",
     "factory/no-node-globals-in-runtime": "error",
+    "factory/no-optional-env": "error",
     "factory/no-polling-loop-in-tests": "error",
     "factory/no-real-time-wait-in-tests": "error",
     "factory/no-service-constructor-imports": "error",

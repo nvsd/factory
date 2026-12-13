@@ -1,5 +1,5 @@
 import { initDesktopTelemetry } from "@field-notes/observability/desktop"
-import { Effect } from "effect"
+import { Config, Effect } from "effect"
 import { app, BrowserWindow, ipcMain } from "electron"
 import Store from "electron-store"
 import { join } from "node:path"
@@ -19,9 +19,8 @@ const storeAdapter: DesktopPrefsStore = {
   }
 }
 
-if (process.env.SENTRY_DSN) {
-  initDesktopTelemetry(process.env.SENTRY_DSN, app.isPackaged ? "production" : "development")
-}
+const sentryDsn = Effect.runSync(Config.NonEmptyString("SENTRY_DSN"))
+initDesktopTelemetry(sentryDsn, app.isPackaged ? "production" : "development")
 
 ipcMain.handle("field-notes:ipc", (event, rawPayload: unknown) =>
   Effect.runPromise(handleDesktopIpc(event.senderFrame?.url ?? "", rawPayload, storeAdapter))
@@ -39,9 +38,10 @@ void app.whenReady().then(() => {
     }
   })
 
-  if (process.env.ELECTRON_RENDERER_URL) {
-    void win.loadURL(process.env.ELECTRON_RENDERER_URL)
-  } else {
+  if (app.isPackaged) {
     void win.loadFile(join(import.meta.dirname, "../renderer/index.html"))
+  } else {
+    const rendererUrl = Effect.runSync(Config.NonEmptyString("ELECTRON_RENDERER_URL"))
+    void win.loadURL(rendererUrl)
   }
 })

@@ -10,7 +10,7 @@ export { makeHyperdriveDrizzle, makeHyperdrivePgLayer } from "./db/client.ts"
 export interface WorkerEnv {
   readonly HYPERDRIVE: Hyperdrive
   readonly ATTACHMENTS: R2Bucket
-  readonly SENTRY_DSN?: string
+  readonly SENTRY_DSN: string
   readonly ENVIRONMENT: string
 }
 
@@ -55,7 +55,6 @@ export const workerHandler = {
 }
 
 export default Sentry.withSentry(
-  (env: WorkerEnv) =>
-    env.SENTRY_DSN ? createWorkerSentryOptions(env.SENTRY_DSN, env.ENVIRONMENT) : undefined,
+  (env: WorkerEnv) => createWorkerSentryOptions(env.SENTRY_DSN, env.ENVIRONMENT),
   workerHandler
 )

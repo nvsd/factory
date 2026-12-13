@@ -271,6 +271,7 @@ it.effect("FieldNotesApi HTTP handler and Cloudflare Worker serve health, CRUD, 
     const workerEnv: WorkerEnv = {
       HYPERDRIVE: {} as Hyperdrive,
       ATTACHMENTS: {} as R2Bucket,
+      SENTRY_DSN: "https://test@sentry.invalid/1",
       ENVIRONMENT: "test"
     }
     const workerHealth = yield* Effect.promise(() =>
@@ -358,6 +359,7 @@ it.effect("enforces Worker HSTS headers and raw-SQL composite tenant foreign key
       workerHandler.fetch(new Request("https://fieldnotes.example/api/health"), {
         HYPERDRIVE: {} as Hyperdrive,
         ATTACHMENTS: {} as R2Bucket,
+        SENTRY_DSN: "https://test@sentry.invalid/1",
         ENVIRONMENT: "test"
       })
     )

@@ -214,3 +214,44 @@ it("anti-slop-effect rules catch manual error tags, tagged construction, service
   expect(chainedTernary.exitCode).not.toBe(0)
   expect(chainedTernary.output).toContain("factory(prefer-effect-match)")
 })
+
+it("no-optional-env catches optional Config, env fallbacks, env guards, and optional WorkerEnv fields", async () => {
+  const cfgDefault = await runRule(
+    "factory/no-optional-env",
+    "config.ts",
+    'import { Config } from "effect"\nexport const p = Config.withDefault(Config.Port("PORT"), 3000)\n'
+  )
+  expect(cfgDefault.exitCode).not.toBe(0)
+  expect(cfgDefault.output).toContain("factory(no-optional-env)")
+
+  const fallback = await runRule(
+    "factory/no-optional-env",
+    "config.ts",
+    'export const url = process.env.API_URL ?? "http://localhost:3000"\n'
+  )
+  expect(fallback.exitCode).not.toBe(0)
+  expect(fallback.output).toContain("factory(no-optional-env)")
+
+  const guard = await runRule(
+    "factory/no-optional-env",
+    "config.ts",
+    "if (process.env.SENTRY_DSN) { console.log(1) }\n"
+  )
+  expect(guard.exitCode).not.toBe(0)
+  expect(guard.output).toContain("factory(no-optional-env)")
+
+  const workerEnv = await runRule(
+    "factory/no-optional-env",
+    "worker.ts",
+    "export interface WorkerEnv { readonly SENTRY_DSN?: string }\n"
+  )
+  expect(workerEnv.exitCode).not.toBe(0)
+  expect(workerEnv.output).toContain("factory(no-optional-env)")
+
+  const clean = await runRule(
+    "factory/no-optional-env",
+    "config.ts",
+    'import { Config } from "effect"\nexport interface WorkerEnv { readonly SENTRY_DSN: string }\nexport const z = Config.NonEmptyString("CLOUDFLARE_ZONE_ID")\n'
+  )
+  expect(clean.exitCode).toBe(0)
+})

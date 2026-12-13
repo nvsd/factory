@@ -3,7 +3,7 @@ import * as Drizzle from "@alchemy.run/drizzle"
 import * as Planetscale from "@alchemy.run/planetscale"
 import * as Alchemy from "alchemy"
 import * as RemovalPolicy from "alchemy/RemovalPolicy"
-import { Effect, Layer } from "effect"
+import { Config, Effect, Layer } from "effect"
 
 export const isPreviewStage = (stage: string): boolean => stage !== "prod"
 
@@ -63,13 +63,14 @@ export const FieldNotesCloudStack = Alchemy.Stack(
       name: `field-notes-attachments-${stage}`
     })
 
-    const zoneId = process.env.CLOUDFLARE_ZONE_ID
-    const originPostQuantum = zoneId
-      ? yield* Cloudflare.OriginPostQuantumEncryption.OriginPostQuantumEncryption("OriginPqe", {
-          zoneId,
-          value: "preferred"
-        })
-      : undefined
+    const zoneId = yield* Config.NonEmptyString("CLOUDFLARE_ZONE_ID")
+    const originPostQuantum = yield* Cloudflare.OriginPostQuantumEncryption.OriginPostQuantumEncryption(
+      "OriginPqe",
+      {
+        zoneId,
+        value: "preferred"
+      }
+    )
 
     return {
       stage,
@@ -77,7 +78,7 @@ export const FieldNotesCloudStack = Alchemy.Stack(
       branchName: branch?.name ?? "main",
       hyperdriveName: hyperdrive.name,
       attachmentsBucket: attachments.bucketName,
-      originPostQuantumEncryption: originPostQuantum?.value ?? "cloudflare-edge-default"
+      originPostQuantumEncryption: originPostQuantum.value
     }
   })
 )
