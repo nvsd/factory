@@ -30,7 +30,7 @@ Open the matching `.agents/skills/<name>/SKILL.md` when the task calls for it. R
 | --- | --- |
 | Deliver a ticket end-to-end | `execute-ticket` for the full delivery and live verification loop |
 | Establish outcomes or shape the interaction | `discovery` for scope, `ui-design` for the experience |
-| Choose a library or service boundary | [Stack](docs/stack.md) and [engineering](docs/engineering.md) |
+| Choose a library or service boundary | [Architecture](docs/architecture.md), [Stack](docs/stack.md) and [engineering](docs/engineering.md) |
 | Diagnose a defect | `debug-cause` for cause, `debug-app` for this project's runtime |
 | Decide whether to prevent an issue | `audit-safeguard` before adding any rule, check, or doc |
 | Audit a restriction, gate, or permission | `audit-restriction` before blocking security, features, AI, or agent capabilities |
