@@ -1,6 +1,7 @@
 import { definePlugin } from "@oxlint/plugins"
 
 import noEffectRunInModules from "./rules/no-effect-run-in-modules.ts"
+import noHandwrittenDomainTypes from "./rules/no-handwritten-domain-types.ts"
 import noHooklessUseFunction from "./rules/no-hookless-use-function.ts"
 import noInlineSchemaCompile from "./rules/no-inline-schema-compile.ts"
 import noLowValueComments from "./rules/no-low-value-comments.ts"
@@ -33,6 +34,7 @@ export default definePlugin({
   },
   rules: {
     "no-effect-run-in-modules": noEffectRunInModules,
+    "no-handwritten-domain-types": noHandwrittenDomainTypes,
     "no-hookless-use-function": noHooklessUseFunction,
     "no-inline-schema-compile": noInlineSchemaCompile,
     "no-low-value-comments": noLowValueComments,

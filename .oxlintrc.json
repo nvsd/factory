@@ -161,6 +161,7 @@
     "effecttsgo/promise-in-effect-success": "error",
     "effecttsgo/scope-in-layer-effect": "error",
     "factory/no-effect-run-in-modules": "error",
+    "factory/no-handwritten-domain-types": "error",
     "factory/no-hookless-use-function": "error",
     "factory/no-inline-schema-compile": "error",
     "factory/no-low-value-comments": "error",
@@ -235,7 +236,18 @@
       "rules": {
         "typescript/no-non-null-assertion": "off",
         "typescript/no-unnecessary-type-assertion": "off",
-        "factory/no-low-value-comments": "off"
+        "factory/no-low-value-comments": "off",
+        "factory/no-handwritten-domain-types": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.{test,spec}.{ts,tsx}",
+        "scripts/**",
+        "eval/**"
+      ],
+      "rules": {
+        "factory/no-handwritten-domain-types": "off"
       }
     }
   ],

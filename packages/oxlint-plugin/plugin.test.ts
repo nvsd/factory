@@ -255,3 +255,42 @@ it("no-optional-env catches optional Config, env fallbacks, env guards, and opti
   )
   expect(clean.exitCode).toBe(0)
 })
+
+it("no-handwritten-domain-types catches hand-written data types/interfaces while allowing Schema-derived, Drizzle-derived, Props, and capability handles", async () => {
+  const badType = await runRule(
+    "factory/no-handwritten-domain-types",
+    "domain.ts",
+    "export type UserPayload = { readonly id: string; readonly email: string }\n"
+  )
+  expect(badType.exitCode).not.toBe(0)
+  expect(badType.output).toContain("factory(no-handwritten-domain-types)")
+
+  const badInterface = await runRule(
+    "factory/no-handwritten-domain-types",
+    "domain.ts",
+    "export interface TicketInput { readonly title: string; readonly priority: string }\n"
+  )
+  expect(badInterface.exitCode).not.toBe(0)
+  expect(badInterface.output).toContain("factory(no-handwritten-domain-types)")
+
+  const derivedSchema = await runRule(
+    "factory/no-handwritten-domain-types",
+    "domain.ts",
+    'import { Schema } from "effect"\nexport const User = Schema.Struct({ id: Schema.String })\nexport type User = typeof User.Type\n'
+  )
+  expect(derivedSchema.exitCode).toBe(0)
+
+  const capabilityHandle = await runRule(
+    "factory/no-handwritten-domain-types",
+    "socket.ts",
+    "export type SocketHandle = { readonly id: string; readonly send: (msg: string) => void }\n"
+  )
+  expect(capabilityHandle.exitCode).toBe(0)
+
+  const reactProps = await runRule(
+    "factory/no-handwritten-domain-types",
+    "Button.tsx",
+    "export type ButtonProps = { readonly label: string; readonly disabled: boolean }\n"
+  )
+  expect(reactProps.exitCode).toBe(0)
+})
