@@ -1,4 +1,13 @@
-import { boolean, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core"
+import {
+  boolean,
+  foreignKey,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique
+} from "drizzle-orm/pg-core"
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -50,18 +59,22 @@ export const verification = pgTable("verification", {
   updatedAt: timestamp("updated_at").defaultNow()
 })
 
-export const notes = pgTable("notes", {
-  id: text("id").primaryKey(),
-  ownerId: text("owner_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  title: text("title").notNull(),
-  bodyHtml: text("body_html").notNull().default(""),
-  archived: boolean("archived").notNull().default(false),
-  position: integer("position").notNull().default(0),
-  revision: integer("revision").notNull().default(0),
-  updatedAt: text("updated_at").notNull()
-})
+export const notes = pgTable(
+  "notes",
+  {
+    id: text("id").primaryKey(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    bodyHtml: text("body_html").notNull().default(""),
+    archived: boolean("archived").notNull().default(false),
+    position: integer("position").notNull().default(0),
+    revision: integer("revision").notNull().default(0),
+    updatedAt: text("updated_at").notNull()
+  },
+  (table) => [unique().on(table.ownerId, table.id)]
+)
 
 export const noteReceipts = pgTable(
   "note_receipts",
@@ -71,7 +84,13 @@ export const noteReceipts = pgTable(
     noteId: text("note_id").notNull(),
     payloadHash: text("payload_hash").notNull()
   },
-  (table) => [primaryKey({ columns: [table.ownerId, table.operationId] })]
+  (table) => [
+    primaryKey({ columns: [table.ownerId, table.operationId] }),
+    foreignKey({
+      columns: [table.ownerId, table.noteId],
+      foreignColumns: [notes.ownerId, notes.id]
+    }).onDelete("cascade")
+  ]
 )
 
 export const schema = {
@@ -134,13 +153,15 @@ CREATE TABLE IF NOT EXISTS "notes" (
   "archived" boolean DEFAULT false NOT NULL,
   "position" integer DEFAULT 0 NOT NULL,
   "revision" integer DEFAULT 0 NOT NULL,
-  "updated_at" text NOT NULL
+  "updated_at" text NOT NULL,
+  UNIQUE ("owner_id", "id")
 );
 CREATE TABLE IF NOT EXISTS "note_receipts" (
   "owner_id" text NOT NULL,
   "operation_id" text NOT NULL,
   "note_id" text NOT NULL,
   "payload_hash" text NOT NULL,
-  PRIMARY KEY ("owner_id", "operation_id")
+  PRIMARY KEY ("owner_id", "operation_id"),
+  FOREIGN KEY ("owner_id", "note_id") REFERENCES "notes"("owner_id", "id") ON DELETE CASCADE
 );
 `

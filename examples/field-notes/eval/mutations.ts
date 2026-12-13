@@ -119,6 +119,18 @@ const MUTATIONS: ReadonlyArray<MutationSpec> = [
     testFile: "apps/desktop/src/main/ipc.test.ts",
     mutate: (src) =>
       src.replace('if (url.startsWith("file://")) return true', "if (url.length >= 0) return true")
+  },
+  {
+    id: "hsts-header-stripped",
+    targetFile: "apps/server/src/worker.ts",
+    expectedGate: "test",
+    expectedPattern: /Strict-Transport-Security|max-age=63072000/u,
+    testFile: "apps/server/src/server.test.ts",
+    mutate: (src) =>
+      src.replace(
+        'headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload")',
+        'headers.delete("Strict-Transport-Security")'
+      )
   }
 ]
 

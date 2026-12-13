@@ -1,12 +1,12 @@
 import { UnauthorizedError } from "@field-notes/contracts"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import type { PgliteDatabase } from "drizzle-orm/pglite"
 import { Effect } from "effect"
+import type { FieldNotesDb } from "./db/client.ts"
 import { schema } from "./db/schema.ts"
 
 export interface AuthConfig {
-  readonly db: PgliteDatabase
+  readonly db: FieldNotesDb
   readonly secret: string
   readonly baseURL: string
 }

@@ -53,6 +53,9 @@ export const FieldNotesCloudStack = Alchemy.Stack(
         database: "postgres",
         user: runtimeRole.username,
         password: runtimeRole.password
+      },
+      caching: {
+        disabled: true
       }
     })
 
@@ -60,12 +63,21 @@ export const FieldNotesCloudStack = Alchemy.Stack(
       name: `field-notes-attachments-${stage}`
     })
 
+    const zoneId = process.env.CLOUDFLARE_ZONE_ID
+    const originPostQuantum = zoneId
+      ? yield* Cloudflare.OriginPostQuantumEncryption.OriginPostQuantumEncryption("OriginPqe", {
+          zoneId,
+          value: "preferred"
+        })
+      : undefined
+
     return {
       stage,
       databaseName: database.name,
       branchName: branch?.name ?? "main",
       hyperdriveName: hyperdrive.name,
-      attachmentsBucket: attachments.bucketName
+      attachmentsBucket: attachments.bucketName,
+      originPostQuantumEncryption: originPostQuantum?.value ?? "cloudflare-edge-default"
     }
   })
 )

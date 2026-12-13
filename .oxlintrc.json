@@ -190,7 +190,9 @@
     {
       "files": [
         "**/*.{test,spec}.{ts,tsx}",
-        "scripts/**"
+        "scripts/**",
+        "eval/**",
+        "**/benchmark.ts"
       ],
       "rules": {
         "factory/prefer-effect-fn": "off",
@@ -203,9 +205,12 @@
     {
       "files": [
         "scripts/**",
+        "eval/**",
+        "**/benchmark.ts",
         "**/cli.ts",
         "**/worker.ts",
-        "**/main.tsx"
+        "**/main.tsx",
+        "apps/desktop/src/main/index.ts"
       ],
       "rules": {
         "factory/no-effect-run-in-modules": "off"
@@ -215,7 +220,8 @@
       "files": [
         "**/cli.ts",
         "**/*.config.ts",
-        "infra/**"
+        "infra/**",
+        "apps/desktop/src/main/index.ts"
       ],
       "rules": {
         "factory/no-node-globals-in-runtime": "off"

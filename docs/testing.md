@@ -25,3 +25,11 @@ Keep coverage for consequential gaps. Examples include lost work, broken common 
 Exact text matters for wire formats and user-required copy. For a model's recommendation, check the meaning. For async work, await a committed event or visible result. Control time for scheduled behavior and isolate mutable state per test. Avoid arbitrary sleeps, implementation call sequences and test-only production switches.
 
 For expensive suites, scope local checks to changed packages. Add a scenario runner only when rerunning the same journeys saves time. Keep live and billable checks explicit.
+
+## Anti-theater proof (oracles & mutation probes)
+
+Passing assertions are only proof if breaking the invariant makes them fail:
+
+- **Stateful `fast-check` oracles + independent auditors:** Throw randomized sequences of writes, voids, stale revisions, idempotent replays and concurrent batches (`Effect.forEach(..., { concurrency: "unbounded" })`, never `Promise.all`) against real PGlite plus an independent state/book verifier. Lock every shrunk counterexample into a permanent deterministic regression test.
+- **Mutation probes in isolated sandboxes:** Inject deliberate bugs into critical invariants (auth bypass, revision conflict bypass, cross-tenant write, rounding drift, HSTS/header stripping) in a temporary copy of the repo and require 100% kill rate. When building a Bun workspace mutation sandbox, recreate `sandbox/node_modules/@scope/*` symlinks pointing to `sandbox/packages/*` so workspace imports never resolve back to unmutated root files.
+- **Baseline security & reliability tests:** Every multi-tenant service should verify OWASP BOLA/BFLA (vertical escalation + cross-tenant entity injection), raw-SQL composite FK rejection, webhook replay-window rejection (`300s`), CSV/spreadsheet formula-injection neutralization, transactional rollback outbox isolation, and TanStack DB optimistic rollback convergence via injectable transports.

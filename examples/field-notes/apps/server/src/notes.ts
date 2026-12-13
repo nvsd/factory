@@ -12,8 +12,8 @@ import {
   type UpdateNoteInput
 } from "@field-notes/contracts"
 import { and, asc, eq } from "drizzle-orm"
-import type { PgliteDatabase } from "drizzle-orm/pglite"
 import { Clock, Context, Effect, Layer } from "effect"
+import type { FieldNotesDb } from "./db/client.ts"
 import { noteReceipts, notes } from "./db/schema.ts"
 
 const MAX_TITLE_LENGTH = 120
@@ -48,7 +48,7 @@ export class NotesStore extends Context.Service<NotesStore, NotesStoreApi>()(
   "@field-notes/server/notes/NotesStore"
 ) {}
 
-export const makeNotesStore = (db: PgliteDatabase): NotesStoreApi => {
+export const makeNotesStore = (db: FieldNotesDb): NotesStoreApi => {
   const runDb = <A>(thunk: () => Promise<A>) =>
     Effect.tryPromise({
       try: thunk,
@@ -267,4 +267,4 @@ export const makeNotesStore = (db: PgliteDatabase): NotesStoreApi => {
   return { list, create, update, setArchived, reorder, search }
 }
 
-export const makeNotesStoreLayer = (db: PgliteDatabase) => Layer.succeed(NotesStore, makeNotesStore(db))
+export const makeNotesStoreLayer = (db: FieldNotesDb) => Layer.succeed(NotesStore, makeNotesStore(db))

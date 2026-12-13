@@ -7,29 +7,14 @@ import {
   NotesRpcs
 } from "@field-notes/contracts"
 import { expect, it } from "@effect/vitest"
-import { PGlite } from "@electric-sql/pglite"
-import { drizzle } from "drizzle-orm/pglite"
 import { Cause, Effect, Exit, Layer } from "effect"
 import * as RpcTest from "effect/rpc/RpcTest"
 import fc from "fast-check"
 import { createAuth, requireSessionUserId } from "./auth.ts"
-import { INITIAL_SQL } from "./db/schema.ts"
+import { testPgliteDb } from "./db/client.ts"
 import { makeNotesStoreLayer, NotesStore } from "./notes.ts"
 import { CurrentActor, makeFieldNotesWebHandler, NotesRpcHandlersLive } from "./rpc.ts"
 import { workerHandler, type WorkerEnv } from "./worker.ts"
-
-const makeTestDb = () =>
-  Effect.acquireRelease(
-    Effect.tryPromise({
-      try: async () => {
-        const client = new PGlite()
-        await client.exec(INITIAL_SQL)
-        return { client, db: drizzle({ client }) }
-      },
-      catch: String
-    }),
-    ({ client }) => Effect.promise(() => client.close())
-  )
 
 function failedTag<A, E>(exit: Exit.Exit<A, E>): string | undefined {
   if (!Exit.isFailure(exit)) return undefined
@@ -43,7 +28,7 @@ function failedTag<A, E>(exit: Exit.Exit<A, E>): string | undefined {
 
 it.effect("Better Auth signs up users, enforces auth, and isolates notes via effect/rpc", () =>
   Effect.gen(function* () {
-    const { db } = yield* makeTestDb()
+    const { db } = yield* testPgliteDb
     const auth = createAuth({
       db,
       secret: "test-secret-must-be-at-least-32-characters-long",
@@ -204,7 +189,7 @@ it.effect("Better Auth signs up users, enforces auth, and isolates notes via eff
 
 it.effect("FieldNotesApi HTTP handler and Cloudflare Worker serve health, CRUD, patch, and search", () =>
   Effect.gen(function* () {
-    const { db } = yield* makeTestDb()
+    const { db } = yield* testPgliteDb
     const auth = createAuth({
       db,
       secret: "http-secret-must-be-at-least-32-characters-long",
@@ -303,7 +288,7 @@ it.effect(
   "property: arbitrary duplicate and reverse archive/edit sequences always converge to monotonic revisions",
   () =>
     Effect.gen(function* () {
-      const { db } = yield* makeTestDb()
+      const { db } = yield* testPgliteDb
       const auth = createAuth({
         db,
         secret: "property-secret-must-be-at-least-32-characters",
@@ -323,50 +308,85 @@ it.effect(
         title: fc.constantFrom("Alpha", "Beta", "  Gamma  ")
       })
 
-      // oxlint-disable-next-line factory/no-effect-run-in-modules -- bridges Effect context into fast-check fc.asyncProperty callback
-      const runPromise = Effect.runPromiseWith(yield* Effect.context())
-      let runIndex = 0
-      yield* Effect.promise(() =>
-        fc.assert(
-          fc.asyncProperty(fc.array(commandArb, { minLength: 1, maxLength: 6 }), async (commands) => {
-            const noteId = `prop-note-${runIndex++}`
-            const created = await runPromise(
-              store.create(user.user.id, {
-                id: noteId,
-                operationId: `${noteId}-create`,
-                title: "Initial",
-                bodyHtml: "<p>Initial</p>"
-              })
-            )
+      const samples = fc.sample(fc.array(commandArb, { minLength: 1, maxLength: 6 }), {
+        seed: 42,
+        numRuns: 6
+      })
+      yield* Effect.forEach(samples, (commands, runIndex) =>
+        Effect.gen(function* () {
+          const noteId = `prop-note-${runIndex}`
+          const created = yield* store.create(user.user.id, {
+            id: noteId,
+            operationId: `${noteId}-create`,
+            title: "Initial",
+            bodyHtml: "<p>Initial</p>"
+          })
 
-            let revision = created.revision
-            for (const [step, cmd] of commands.entries()) {
-              const opId = `${noteId}-op-${step}`
-              const execute = () =>
-                cmd.kind === "update"
-                  ? store.update(user.user.id, {
-                      id: noteId,
-                      operationId: opId,
-                      expectedRevision: revision,
-                      title: cmd.title,
-                      bodyHtml: `<p>${cmd.title.trim()}</p>`
-                    })
-                  : store.setArchived(user.user.id, {
-                      id: noteId,
-                      operationId: opId,
-                      expectedRevision: revision,
-                      archived: cmd.kind === "archive"
-                    })
+          let revision = created.revision
+          for (const [step, cmd] of commands.entries()) {
+            const opId = `${noteId}-op-${step}`
+            const execute = () =>
+              cmd.kind === "update"
+                ? store.update(user.user.id, {
+                    id: noteId,
+                    operationId: opId,
+                    expectedRevision: revision,
+                    title: cmd.title,
+                    bodyHtml: `<p>${cmd.title.trim()}</p>`
+                  })
+                : store.setArchived(user.user.id, {
+                    id: noteId,
+                    operationId: opId,
+                    expectedRevision: revision,
+                    archived: cmd.kind === "archive"
+                  })
 
-              const next = await runPromise(execute())
-              expect(next.revision).toBe(revision + 1)
-              const replay = await runPromise(execute())
-              expect(replay).toEqual(next)
-              revision = next.revision
-            }
-          }),
-          { seed: 42, numRuns: 6 }
-        )
+            const next = yield* execute()
+            expect(next.revision).toBe(revision + 1)
+            const replay = yield* execute()
+            expect(replay).toEqual(next)
+            revision = next.revision
+          }
+        })
       )
     })
+)
+
+it.effect("enforces Worker HSTS headers and raw-SQL composite tenant foreign keys", () =>
+  Effect.gen(function* () {
+    const res = yield* Effect.promise(() =>
+      workerHandler.fetch(new Request("https://fieldnotes.example/api/health"), {
+        HYPERDRIVE: {} as Hyperdrive,
+        ATTACHMENTS: {} as R2Bucket,
+        ENVIRONMENT: "test"
+      })
+    )
+    expect(res.status).toBe(200)
+    expect(res.headers.get("Strict-Transport-Security")).toBe("max-age=63072000; includeSubDomains; preload")
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff")
+    expect(res.headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin")
+
+    const { client } = yield* testPgliteDb
+    yield* Effect.promise(() =>
+      client.exec(`
+        INSERT INTO "user" ("id", "name", "email") VALUES
+          ('u-a', 'Alice', 'a@test.local'),
+          ('u-b', 'Bob', 'b@test.local');
+        INSERT INTO "notes" ("id", "owner_id", "title", "updated_at") VALUES
+          ('n-a', 'u-a', 'Alice Note', '2026-06-01T00:00:00.000Z');
+      `)
+    )
+
+    // Raw SQL attempt to link Owner B's receipt to Owner A's note must fail composite FK
+    const crossErr = yield* Effect.promise(() =>
+      client
+        .query(
+          `INSERT INTO "note_receipts" ("owner_id", "operation_id", "note_id", "payload_hash")
+           VALUES ('u-b', 'op-x', 'n-a', 'hash')`
+        )
+        .then(() => undefined)
+        .catch((err: unknown) => err)
+    )
+    expect(String(crossErr)).toMatch(/foreign key/iu)
+  })
 )
