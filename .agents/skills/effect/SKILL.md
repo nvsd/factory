@@ -13,4 +13,4 @@ When a requirement leaks into callers, inspect the layer that should supply it. 
 
 For a resource, identify who acquires it, which scope owns it and what closes it. Interrupt a running operation and observe cleanup, including work still queued. Use test services for controlled time and output. Use real temporary resources when verifying locks or persistence.
 
-Run the owning package's type check. In Factory use `bun run typecheck` and `bun run lint:types`. Resolve the underlying issue before considering a narrow, explained exception.
+Run the owning package's type check (e.g. `bun run typecheck` and `bun run lint:types`). Resolve the underlying issue before considering a narrow, explained exception.

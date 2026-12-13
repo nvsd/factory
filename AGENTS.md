@@ -28,14 +28,18 @@ Open the matching `.agents/skills/<name>/SKILL.md` when the task calls for it. R
 
 | Task | Start here |
 | --- | --- |
-| Establish outcomes or shape the interaction | `discovery` for scope, `design` for the experience |
+| Deliver a ticket end-to-end | `execute-ticket` for the full delivery and live verification loop |
+| Establish outcomes or shape the interaction | `discovery` for scope, `ui-design` for the experience |
 | Choose a library or service boundary | [Stack](docs/stack.md) and [engineering](docs/engineering.md) |
-| Diagnose a defect | `debugging` for cause, `debug-app` for this project's runtime |
-| Choose coverage or implement a test | `testing` for the decision, `unit-tests` for Vitest and Effect techniques |
-| Verify visible behavior | `test-app` for local setup, then `browser-testing`, `component-tests` or `desktop-testing` for the affected surface |
-| Review interaction details | `accessibility`, `focus-states` or `rtl-development` |
-| Verify durability or delivery | `database-testing` or `multiplayer-testing` |
-| Check model quality or agent execution | `ai-evals` for model behavior, `agent-testing` for orchestration and lasting effects |
+| Diagnose a defect | `debug-cause` for cause, `debug-app` for this project's runtime |
+| Decide whether to prevent an issue | `audit-safeguard` before adding any rule, check, or doc |
+| Audit a restriction, gate, or permission | `audit-restriction` before blocking security, features, AI, or agent capabilities |
+| Audit types, unions, and seam parsing | `audit-types` for Effect Schema parsing, discriminated unions, and exhaustive matching |
+| Choose coverage or implement a test | `test-strategy` for the decision, `test-unit` for Vitest and Effect techniques |
+| Verify visible behavior | `test-app` for local setup, then `test-browser`, `test-component` or `test-desktop` for the affected surface |
+| Review interaction details | `ui-accessibility`, `ui-focus-states` or `ui-rtl` |
+| Verify durability or delivery | `test-database` or `test-multiplayer` |
+| Check model quality or agent execution | `ai-evals` for model behavior, `test-agent` for orchestration and lasting effects |
 | Measure, demonstrate or submit work | `performance`, `record-feature` or `pull-request` |
 
 ## Verification
