@@ -25,6 +25,7 @@
   },
   "ignoreDependencies": [
     "@effect/language-service",
+    "eslint-plugin-react-you-might-not-need-an-effect",
     "oxlint",
     "oxlint-tsgolint"
   ]

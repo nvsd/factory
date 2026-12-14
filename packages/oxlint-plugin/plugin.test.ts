@@ -448,3 +448,32 @@ it("wave-2 rules catch unknown aliases, object params, widening, reduce copy, no
   )
   expect(outsetRing.exitCode).not.toBe(0)
 })
+
+it("react-you-might-not-need-an-effect catches derived state inside useEffect", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "factory-ymnnae-"))
+  try {
+    const configPath = join(dir, ".oxlintrc.json")
+    const filePath = join(dir, "View.tsx")
+    await writeFile(
+      configPath,
+      JSON.stringify({
+        jsPlugins: [
+          resolve(repoRoot, "node_modules/eslint-plugin-react-you-might-not-need-an-effect/dist/index.mjs")
+        ],
+        rules: { "react-you-might-not-need-an-effect/no-derived-state": "error" }
+      })
+    )
+    await writeFile(
+      filePath,
+      'import { useEffect, useState } from "react"\nexport function View({ first, last }: { first: string; last: string }) {\n  const [full, setFull] = useState("")\n  useEffect(() => { setFull(first + last) }, [first, last])\n  return <div>{full}</div>\n}\n'
+    )
+    const run = spawnSync(oxlintBin, ["--config", configPath, filePath], {
+      cwd: repoRoot,
+      encoding: "utf8"
+    })
+    expect(run.status).not.toBe(0)
+    expect(`${run.stdout}${run.stderr}`).toContain("react-you-might-not-need-an-effect(no-derived-state)")
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
